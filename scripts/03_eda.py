@@ -7,7 +7,9 @@ This script reads the training set saved by 02_clean_validate_split.py and saves
 
 Only the training data are used, so the test set stays unseen.
 
-Example (from the root of the repository, in the container):
+Examples
+--------
+Run from the root of the repository, in the container:
 
     docker compose run --rm analysis-env uv run python scripts/03_eda.py \
         --train-data data/processed/train.csv \
@@ -25,7 +27,20 @@ STATUS_LABELS = {0: "No diabetes", 1: "Diabetes or prediabetes"}
 
 
 def make_bmi_plot(train_df):
-    """Return an Altair density plot comparing BMI between diabetes statuses."""
+    """
+    Make a density plot comparing BMI between diabetes statuses.
+
+    Parameters
+    ----------
+    train_df : pandas.DataFrame
+        Training data with the columns ``BMI`` and ``Diabetes_binary``
+        (0 = no diabetes, 1 = diabetes or prediabetes).
+
+    Returns
+    -------
+    altair.Chart
+        Overlapping density areas of BMI, one per diabetes status.
+    """
     # .copy() so adding a new column does not change train_df
     plot_df = train_df[["BMI", "Diabetes_binary"]].copy()
     plot_df["Diabetes status"] = plot_df["Diabetes_binary"].map(STATUS_LABELS)
@@ -45,7 +60,22 @@ def make_bmi_plot(train_df):
 
 
 def make_bmi_summary(train_df):
-    """Return count, mean, median and standard deviation of BMI by diabetes status."""
+    """
+    Summarize BMI by diabetes status.
+
+    Parameters
+    ----------
+    train_df : pandas.DataFrame
+        Training data with the columns ``BMI`` and ``Diabetes_binary``
+        (0 = no diabetes, 1 = diabetes or prediabetes).
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per diabetes status, with the columns ``Diabetes status``,
+        ``Count``, ``Mean``, ``Median`` and ``Standard deviation``
+        (rounded to 2 decimals).
+    """
     bmi_summary = (
         train_df.groupby("Diabetes_binary")["BMI"]
         .agg(["count", "mean", "median", "std"])
@@ -85,7 +115,24 @@ def make_bmi_summary(train_df):
     help="Path to save the BMI summary table (.csv), e.g. results/tables/bmi_summary.csv.",
 )
 def main(train_data, plot_to, table_to):
-    """Save a BMI density plot and a BMI summary table from the training data."""
+    """
+    Save a BMI density plot and a BMI summary table from the training data.
+
+    \f
+    Parameters
+    ----------
+    train_data : str
+        Path to the training data CSV saved by 02_clean_validate_split.py.
+    plot_to : str
+        Path to save the BMI density plot (.png).
+    table_to : str
+        Path to save the BMI summary table (.csv).
+
+    Returns
+    -------
+    None
+        Writes the plot and the table to the given paths.
+    """
     train_df = pd.read_csv(train_data)
 
     # the training set has over 200,000 rows, more than Altair's default limit

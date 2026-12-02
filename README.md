@@ -51,16 +51,51 @@ Without this ssh key, Docker will automatically make a folder named `~/.ssh/id_e
 docker compose pull
 ```
 
-### 3. Render the report in the container
+### 3. Run the analysis
+
+The analysis is split into five scripts. Run them in this order, because each script reads files that an earlier one wrote. Each command is one line, so it works in any terminal on Mac, Windows and Linux. Because of `--rm`, the container is removed by itself when a command finishes, so there is nothing to stop afterwards.
+
+First, download the raw data from the UCI Machine Learning Repository (you need an internet connection):
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/01_download_data.py --dataset-id 891 --write-to data/raw/cdc_diabetes_health_indicators.csv
+```
+
+Next, validate the data and split them into training and test sets. If the data fail a validation check, this script stops with an error that lists every failed check, and it does not save the training and test sets:
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/02_clean_validate_split.py --raw-data data/raw/cdc_diabetes_health_indicators.csv --data-to data/processed --seed 522
+```
+
+Then make the figure and the summary table for the exploratory data analysis:
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/03_eda.py --train-data data/processed/train.csv --plot-to results/figures/bmi_distribution.png --table-to results/tables/bmi_summary.csv
+```
+
+After that, choose between a standard and a class-balanced logistic regression with cross-validation, and fit it and the baseline dummy classifier on the training data:
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/04_model_pipeline.py --train-data data/processed/train.csv --models-to results/models --table-to results/tables/cv_results.csv --seed 522
+```
+
+Finally, evaluate both models on the test data:
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/05_model_evaluation.py --test-data data/processed/test.csv --models-from results/models --tables-to results/tables
+```
+
+To see what each argument of a script does, run it with `--help`, for example `docker compose run --rm analysis-env uv run python scripts/03_eda.py --help`.
+
+### 4. Render the report
+
+Once all five scripts have finished, render the report:
 
 ```bash
 docker compose run --rm analysis-env uv run quarto render
 ```
 
-Rendering runs the whole analysis from scratch:
-it downloads the data again from the UCI Machine Learning Repository (so you need an internet connection), and overwrites the files in `data/raw/` and `data/processed/`. The rendered report is written to `docs/index.html`, replacing the versions in this repository.
-
-This command runs the whole analysis inside a Docker container. Once the Quarto render finishes, the `--rm` flag makes Docker remove the container automatically.
+The report does not run the analysis itself. It reads the figures and tables that the scripts saved in `results/`, so you need to run the scripts first. The rendered report is written to `docs/index.html`, replacing the version in this repository.
 
 If you see an error such as "Cannot connect to the Docker daemon", Docker Desktop is not running. Open it, wait until the Docker engine is running, and run the command again.
 

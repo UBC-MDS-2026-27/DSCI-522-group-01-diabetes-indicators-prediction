@@ -1,47 +1,120 @@
+
 import pickle
+from pathlib import Path
 
-#### TODO IMPORTANT: WE NEED PICKLE TO LOAD THE MODEL SAVED ON 04 SO WE CAN .PREDICT()
+import click
+import pandas as pd
+from sklearn.metrics import (
+    accuracy_score,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 
-# predict diabetes using the test data
-logistic_pred = logistic_search.predict(X_test) # PICKLE
-dummy_pred = dummy_model.predict(X_test) # PICKLE
 
-# calculate accuracy, precision, recall, F1 score and ROC AUC for both models
-def get_scores(y_true, y_pred, y_prob):
-    return {
-        "Accuracy": accuracy_score(y_true, y_pred), # PICKLE
-        "Precision": precision_score(y_true, y_pred, zero_division=0), # PICKLE
-        "Recall": recall_score(y_true, y_pred, zero_division=0), # PICKLE
-        "F1 score": f1_score(y_true, y_pred, zero_division=0), # PICKLE
-        "ROC AUC": roc_auc_score(y_true, y_prob) # PICKLE
+@click.command()
+@click.option(
+    "--test-data",
+    type=click.Path(exists=True, dir_okay=False),
+    required=True,
+    help="Path to the test data (.csv).",
+)
+@click.option(
+    "--logistic-model-from",
+    type=click.Path(exists=True, dir_okay=False),
+    required=True,
+    default="results",
+    help="Path to the fitted logistic regression model (.pickle).",
+)
+@click.option(
+    "--dummy-model-from",
+    type=click.Path(exists=True, dir_okay=False),
+    required=True,
+    default="results",
+    help="Path to the fitted dummy classifier model (.pickle).",
+)
+@click.option(
+    "--results-to",
+    type=click.Path(file_okay=False),
+    default="results/figures",
+    show_default=True,
+    help="Directory to save the results.",
+)
+def main(test_data, logistic_model_from, dummy_model_from, results_to):
+    """Evaluate the fitted diabetes models on the test data."""
+
+    # load the test data from script 02
+    test_df = pd.read_csv(test_data)
+
+    # separate the prediction feature and target
+    X_test = test_df[["BMI"]]
+    y_test = test_df["Diabetes_binary"]
+
+    # load the fitted models saved from script 04
+    with open(logistic_model_from, "rb") as f:
+        logistic_fit = pickle.load(f)
+
+    with open(dummy_model_from, "rb") as f:
+        dummy_fit = pickle.load(f)
+
+    # predict diabetes using the test data
+    logistic_pred = logistic_fit.predict(X_test)
+    dummy_pred = dummy_fit.predict(X_test)
+
+    # calculate accuracy, precision, recall, F1 score and ROC AUC
+    def get_scores(y_true, y_pred, y_prob):
+        return {
+            "Accuracy": accuracy_score(y_true, y_pred),
+            "Precision": precision_score(y_true, y_pred, zero_division=0),
+            "Recall": recall_score(y_true, y_pred, zero_division=0),
+            "F1 score": f1_score(y_true, y_pred, zero_division=0),
+            "ROC AUC": roc_auc_score(y_true, y_prob),
+        }
+
+    # predicted probabilities for diabetes
+    logistic_prob = logistic_fit.predict_proba(X_test)[:, 1]
+    dummy_prob = dummy_fit.predict_proba(X_test)[:, 1]
+
+    # calculate evaluation scores for both models
+    score_results = pd.DataFrame(
+        [
+            get_scores(y_test, dummy_pred, dummy_prob),
+            get_scores(y_test, logistic_pred, logistic_prob),
+        ],
+        index=["Dummy classifier (baseline)", "Logistic regression"],
+    )
+
+    # create the confusion matrix for logistic regression
+    confusion_matrix = pd.crosstab(
+        y_test,
+        logistic_pred,
+        rownames=["Actual diabetes status"],
+        colnames=["Predicted diabetes status"],
+    )
+
+    # round the evaluation scores to three decimal places
+    score_results = score_results.round(3)
+
+    # name the classes in full for easier interpretation
+    status_labels = {
+        0: "No diabetes",
+        1: "Diabetes or prediabetes",
     }
 
-# predicted probabilities for diabetes
-logistic_prob = logistic_search.predict_proba(X_test)[:,1] # PICKLE
-dummy_prob = dummy_model.predict_proba(X_test)[:,1] # PICKLE
+    confusion_matrix = confusion_matrix.rename(
+        index=status_labels,
+        columns=status_labels,
+    )
 
-# save results on the test set
-score_results = pd.DataFrame( # PICKLE
-    [get_scores(y_test, dummy_pred, dummy_prob), get_scores(y_test, logistic_pred, logistic_prob)], # PICKLE
-    index=["Dummy classifier (baseline)", "Logistic regression"]
-)
+    results_path = Path(results_to)
+    results_path.mkdir(parents=True, exist_ok=True)
 
-confusion_matrix = pd.crosstab( # PICKLE
-    y_test, # PICKLE
-    logistic_pred,
-    rownames=["Actual diabetes status"],
-    colnames=["Predicted diabetes status"]
-)
+    score_results.to_csv(results_path / "test_scores.csv")
+
+    # save the confusion matrix
+    confusion_matrix.to_csv(results_path / "confusion_matrix.csv")
 
 
-
-###### THIS SECTION HAS TO OUTPUT FIGURES BECAUSE THEY RELY ON MODEL SCORES ETC
-
-# accuracy, precision, recall, F1 score and ROC AUC in a df
-score_results.round(3)
-
-# confusion matrix with plain-language labels for display
-# (the numeric version is kept for the calculations below)
-status_labels = {0: "No diabetes", 1: "Diabetes or prediabetes"}
-confusion_matrix.rename(index=status_labels, columns=status_labels)
-
+if __name__ == "__main__":
+    main()

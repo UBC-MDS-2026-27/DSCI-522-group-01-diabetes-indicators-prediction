@@ -1,43 +1,108 @@
-import altair as alt
+"""Exploratory data analysis of BMI by diabetes status, on the training data.
+
+This script reads the training set saved by 02_clean_validate_split.py and saves:
+
+- a density plot of BMI by diabetes status (.png)
+- a table of BMI summary statistics by diabetes status (.csv)
+
+Only the training data are used, so the test set stays unseen.
+
+Example (from the root of the repository, in the container):
+
+    docker compose run --rm analysis-env uv run python scripts/03_eda.py \
+        --train-data data/processed/train.csv \
+        --plot-to results/figures/bmi_distribution.png \
+        --table-to results/tables/bmi_summary.csv
+"""
+
 from pathlib import Path
 
-# use only the training data so the test set stays unseen
-# .copy() so adding a new column does not change train_df
-plot_df = train_df[["BMI", "Diabetes_binary"]].copy() # output from script 2
+import altair as alt
+import click
+import pandas as pd
 
-# The following plot was made using GPT6 for assistance.
-plot_df["Diabetes status"] = plot_df["Diabetes_binary"].map({
-    0: "No diabetes",
-    1: "Diabetes or prediabetes"
-})
-
-# Compare BMI distributions
-bmi_plot = alt.Chart(plot_df, width=600, height=300).transform_density(
-    "BMI",
-    groupby=["Diabetes status"]
-).mark_area(opacity=0.6).encode(
-    x=alt.X("value:Q", title="Body Mass Index (BMI)"),
-    y=alt.Y("density:Q", stack=False, title="Density"),
-    color=alt.Color("Diabetes status:N")
-).properties(
-    title="BMI Distribution by Diabetes Status"
-)
-
-# save the plot as a png (uses vl-convert) so it renders the same in any output format
-figures_dir = Path("../results/figures")
-figures_dir.mkdir(parents=True, exist_ok=True)
-bmi_plot.save(figures_dir / "bmi_distribution.png", scale_factor=2)
+STATUS_LABELS = {0: "No diabetes", 1: "Diabetes or prediabetes"}
 
 
-# -------
-bmi_summary = (
-    train_df.groupby("Diabetes_binary")["BMI"] # output from script 2
-    .agg(["count", "mean", "median", "std"])
-    .rename(
-        index={0: "No diabetes", 1: "Diabetes or prediabetes"},
-        columns={"count": "Count", "mean": "Mean", "median": "Median", "std": "Standard deviation"}
+def make_bmi_plot(train_df):
+    """Return an Altair density plot comparing BMI between diabetes statuses."""
+    # .copy() so adding a new column does not change train_df
+    plot_df = train_df[["BMI", "Diabetes_binary"]].copy()
+    plot_df["Diabetes status"] = plot_df["Diabetes_binary"].map(STATUS_LABELS)
+
+    # The following plot was made using GPT6 for assistance.
+    return (
+        alt.Chart(plot_df, width=600, height=300)
+        .transform_density("BMI", groupby=["Diabetes status"])
+        .mark_area(opacity=0.6)
+        .encode(
+            x=alt.X("value:Q", title="Body Mass Index (BMI)"),
+            y=alt.Y("density:Q", stack=False, title="Density"),
+            color=alt.Color("Diabetes status:N"),
+        )
+        .properties(title="BMI Distribution by Diabetes Status")
     )
-    .round(2)
+
+
+def make_bmi_summary(train_df):
+    """Return count, mean, median and standard deviation of BMI by diabetes status."""
+    bmi_summary = (
+        train_df.groupby("Diabetes_binary")["BMI"]
+        .agg(["count", "mean", "median", "std"])
+        .rename(
+            index=STATUS_LABELS,
+            columns={
+                "count": "Count",
+                "mean": "Mean",
+                "median": "Median",
+                "std": "Standard deviation",
+            },
+        )
+        .round(2)
+    )
+    bmi_summary.index.name = "Diabetes status"
+    # keep the status labels as a normal column when saved to CSV
+    return bmi_summary.reset_index()
+
+
+@click.command()
+@click.option(
+    "--train-data",
+    type=click.Path(exists=True, dir_okay=False),
+    required=True,
+    help="Path to the training data CSV (from 02_clean_validate_split.py).",
 )
-bmi_summary.index.name = "Diabetes status"
-bmi_summary
+@click.option(
+    "--plot-to",
+    type=click.Path(dir_okay=False),
+    required=True,
+    help="Path to save the BMI density plot (.png), e.g. results/figures/bmi_distribution.png.",
+)
+@click.option(
+    "--table-to",
+    type=click.Path(dir_okay=False),
+    required=True,
+    help="Path to save the BMI summary table (.csv), e.g. results/tables/bmi_summary.csv.",
+)
+def main(train_data, plot_to, table_to):
+    """Save a BMI density plot and a BMI summary table from the training data."""
+    train_df = pd.read_csv(train_data)
+
+    # the training set has over 200,000 rows, more than Altair's default limit
+    # of 5,000; vegafusion computes the density before the chart is drawn
+    alt.data_transformers.enable("vegafusion")
+
+    plot_to = Path(plot_to)
+    plot_to.parent.mkdir(parents=True, exist_ok=True)
+    # save as a png (uses vl-convert) so it renders the same in any output format
+    make_bmi_plot(train_df).save(plot_to, scale_factor=2)
+
+    table_to = Path(table_to)
+    table_to.parent.mkdir(parents=True, exist_ok=True)
+    make_bmi_summary(train_df).to_csv(table_to, index=False)
+
+    click.echo(f"Saved the plot to {plot_to} and the table to {table_to}")
+
+
+if __name__ == "__main__":
+    main()

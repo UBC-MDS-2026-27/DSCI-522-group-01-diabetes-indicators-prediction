@@ -18,6 +18,7 @@ from sklearn.metrics import (
     "--test-data",
     type=click.Path(exists=True, dir_okay=False),
     required=True,
+    default="../data/processed",
     help="Path to the test data (.csv).",
 )
 @click.option(

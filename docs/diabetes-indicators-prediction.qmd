@@ -14,19 +14,19 @@ format:
 ```{python}
 #| message: false
 #| warning: false
+# The report only reads and displays the files that the scripts in scripts/ saved.
+# Paths are relative to this file's folder (docs/), hence the ../
 import pandas as pd
-import altair as alt
-from pathlib import Path
-from ucimlrepo import fetch_ucirepo
-from sklearn.model_selection import train_test_split, GridSearchCV
-from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import LogisticRegression
-from sklearn.dummy import DummyClassifier
-from sklearn.pipeline import make_pipeline
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
+from IPython.display import Markdown
 
-# increase dataset rows limit, default 5000
-alt.data_transformers.enable("vegafusion")
+tables_dir = "../results/tables"
+
+bmi_summary = pd.read_csv(f"{tables_dir}/bmi_summary.csv", index_col=0)
+cv_results = pd.read_csv(f"{tables_dir}/cv_results.csv")
+test_scores = pd.read_csv(f"{tables_dir}/test_scores.csv", index_col=0)
+confusion_matrix = pd.read_csv(f"{tables_dir}/confusion_matrix.csv", index_col=0)
+# the CSV keeps the row label but not the column label, so add it back
+confusion_matrix.columns.name = "Predicted diabetes status"
 ```
 
 # Summary
@@ -53,58 +53,15 @@ Each row in the data set represents one survey respondent, giving 253,680 rows a
 
 (Note: Claude AI helped generate this description of how the data were curated and made publicly available)
 
-We download the data with the code below. The data are retrieved from the "CDC Diabetes Health Indicators" entry in the UCI Machine Learning Repository (ID 891) using the ucimlrepo Python package, which returns the features and the target variable as separate data frames. We combine them into a single data set and save a copy as `cdc_diabetes_health_indicators.csv` in `data/raw/`, so the raw data used in the analysis are kept in the repository. The data are downloaded again each time the report is rendered, so the analysis always runs from the original source.
-
-```{python}
-# path to save the raw data
-raw_path = Path("../data/raw/cdc_diabetes_health_indicators.csv")
-
-# download the data from the UCI Machine Learning Repository
-cdc_diabetes_health_indicators = fetch_ucirepo(id=891)
-
-# combine the features and target into one data frame
-df = pd.concat(
-    [cdc_diabetes_health_indicators.data.features,
-     cdc_diabetes_health_indicators.data.targets],
-    axis=1
-)
-
-# save raw dataset into data/raw (overwrites any earlier copy)
-raw_path.parent.mkdir(parents=True, exist_ok=True)
-df.to_csv(raw_path, index=False)
-```
+The data are downloaded by `scripts/01_download_data.py`, which retrieves the "CDC Diabetes Health Indicators" entry from the UCI Machine Learning Repository (ID 891) using the ucimlrepo Python package. The package returns the features and the target variable as separate data frames, which the script combines into a single data set and saves as `cdc_diabetes_health_indicators.csv` in `data/raw/`.
 
 ## Splitting our data into training and test sets
 
-To predict diabetes status, we first split the data into a training set (80%) and a test set (20%). Because most respondents do not have diabetes, we used a stratified split so that both sets have the same proportion of diabetic and non-diabetic respondents. The training and test sets were saved to `data/processed/`, and the test set was set aside until the final evaluation so that it would not influence model building.
+Before splitting, `scripts/02_clean_validate_split.py` checks the raw data with the pandera package. It checks the file format, the column names and types, missing values, empty and duplicate rows, value ranges, category levels, the distribution of the target, and correlations among the features and between the features and the target. The correlation checks use only the training data, so the test set does not influence them. If any check fails, the script stops before saving the training and test sets.
+
+The same script then splits the data into a training set (80%) and a test set (20%). Because most respondents do not have diabetes, we used a stratified split so that both sets have the same proportion of diabetic and non-diabetic respondents. The training and test sets were saved to `data/processed/`, and the test set was set aside until the final evaluation so that it would not influence model building.
 
 We selected BMI as our only predictor and diabetes status as our target variable because our research question focuses on whether BMI alone can predict diabetes. Keeping only these two variables lets us evaluate the predictive ability of BMI on its own. Additionally, splitting the data at this stage avoids using information from the test set to make modelling decisions.
-
-```{python}
-# select the target and prediction feature
-df = df[["BMI", "Diabetes_binary"]]
-
-# split data in train and test, stratify is to ensure there are enough examples in both splits
-# because most examples are non diabetic
-# the split is done before exploring the data so the test set is not used in the BMI plot
-train_df, test_df = train_test_split(
-    df,
-    test_size=0.2,
-    random_state=522,
-    stratify=df["Diabetes_binary"]
-)
-
-# Create processed data directory
-processed_dir = Path("../data/processed")
-processed_dir.mkdir(parents=True, exist_ok=True)
-
-# save the files and check the df shapes
-train_df.to_csv(processed_dir / "train.csv", index=False)
-test_df.to_csv(processed_dir / "test.csv", index=False)
-
-print("Training set (rows, columns):", train_df.shape)
-print("Test set (rows, columns):", test_df.shape)
-```
 
 ## Applicability of U.S. data to the Canadian context
 
@@ -116,104 +73,29 @@ Although the data set describes U.S. adults, we chose it because it is large, pu
 
 High BMI is strongly associated with diabetes (Rafiq and Jeppesen 2018). Based on this, we first compared the distribution of BMI between respondents with diabetes or prediabetes and those without (@fig-bmi-distribution).
 
-```{python}
-# use only the training data so the test set stays unseen
-# .copy() so adding a new column does not change train_df
-plot_df = train_df[["BMI", "Diabetes_binary"]].copy()
+The figure and the summary table below are made by `scripts/03_eda.py` from the training data only, so the test set stays unseen.
 
-# The following plot was made using GPT6 for assistance.
-plot_df["Diabetes status"] = plot_df["Diabetes_binary"].map({
-    0: "No diabetes",
-    1: "Diabetes or prediabetes"
-})
-
-# Compare BMI distributions
-bmi_plot = alt.Chart(plot_df, width=600, height=300).transform_density(
-    "BMI",
-    groupby=["Diabetes status"]
-).mark_area(opacity=0.6).encode(
-    x=alt.X("value:Q", title="Body Mass Index (BMI)"),
-    y=alt.Y("density:Q", stack=False, title="Density"),
-    color=alt.Color("Diabetes status:N")
-).properties(
-    title="BMI Distribution by Diabetes Status"
-)
-
-# save the plot as a png (uses vl-convert) so it renders the same in any output format
-figures_dir = Path("../results/figures")
-figures_dir.mkdir(parents=True, exist_ok=True)
-bmi_plot.save(figures_dir / "bmi_distribution.png", scale_factor=2)
-```
-
-```{python}
-#| label: fig-bmi-distribution
-#| fig-cap: "BMI distribution by diabetes status in the training data."
-from IPython.display import Image
-
-Image(filename=figures_dir / "bmi_distribution.png", width=650)
-```
+![BMI distribution by diabetes status in the training data.](../results/figures/bmi_distribution.png){#fig-bmi-distribution width=80%}
 
 @fig-bmi-distribution shows that the BMI distribution for respondents with diabetes or prediabetes is shifted toward higher values compared with those without diabetes, and @tbl-bmi-summary shows that their mean and median BMI are also higher. This supports our choice of BMI as a predictor of diabetes status.
 
 ```{python}
 #| label: tbl-bmi-summary
 #| tbl-cap: "Summary statistics of BMI by diabetes status in the training data."
-# BMI summary by diabetes status using training data
-bmi_summary = (
-    train_df.groupby("Diabetes_binary")["BMI"]
-    .agg(["count", "mean", "median", "std"])
-    .rename(
-        index={0: "No diabetes", 1: "Diabetes or prediabetes"},
-        columns={"count": "Count", "mean": "Mean", "median": "Median", "std": "Standard deviation"}
-    )
-    .round(2)
-)
-bmi_summary.index.name = "Diabetes status"
 bmi_summary
 ```
 
 ## Applying BMI to predict diabetes status
 
-We then built a logistic regression model in a pipeline that first standardizes BMI, rescaling it to have a mean of 0 and a standard deviation of 1. To address the class imbalance, we used grid search with 3-fold cross-validation to compare a standard logistic regression with a class-balanced version, which gives more weight to the smaller diabetic class during training. We used the F1 score as the evaluation metric because it balances precision and recall. Accuracy would be misleading here, since a model that predicts "no diabetes" for everyone would still score highly.
+We then built a logistic regression model in a pipeline that first standardizes BMI, rescaling it to have a mean of 0 and a standard deviation of 1. To address the class imbalance, we used grid search with 3-fold cross-validation to compare a standard logistic regression with a class-balanced version, which gives more weight to the smaller diabetic class during training. We used the F1 score as the evaluation metric because it balances precision and recall. Accuracy would be misleading here, since a model that predicts "no diabetes" for everyone would still score highly. The models are fitted by `scripts/04_model_pipeline.py`.
 
 ```{python}
-# select BMI as the prediction feature and diabetes as the target
-X_train = train_df[["BMI"]]
-y_train = train_df["Diabetes_binary"]
-
-X_test = test_df[["BMI"]]
-y_test = test_df["Diabetes_binary"]
-
-# create the logistic regression model
-logistic_model = make_pipeline(
-    StandardScaler(),
-    LogisticRegression(max_iter=1000)
-)
+# cross-validation result saved by scripts/04_model_pipeline.py
+selected_model_text = Markdown(cv_results.loc[0, "Selected model"].lower())
+cv_f1_text = Markdown(f"{cv_results.loc[0, 'Mean cross-validation F1 score']:.4f}")
 ```
 
-```{python}
-# compare regular and balanced logistic regression
-param_grid_logistic = {
-    "logisticregression__class_weight": [None, "balanced"]
-}
-
-# use F1 score to balance precision and recall
-logistic_search = GridSearchCV(
-    estimator=logistic_model,
-    param_grid=param_grid_logistic,
-    cv=3,
-    scoring="f1",
-    n_jobs=-1
-)
-
-# train the model (semicolon hides the model printout)
-logistic_search.fit(X_train, y_train);
-
-# report the selected class weighting and cross-validation F1 score in plain language
-best_weight = logistic_search.best_params_["logisticregression__class_weight"]
-print("Selected model:", "class-balanced" if best_weight == "balanced" else "standard (unweighted)")
-print("Mean cross-validation F1 score:", round(logistic_search.best_score_, 4))
-```
+Cross-validation selected the `{python} selected_model_text` logistic regression, with a mean cross-validation F1 score of `{python} cv_f1_text`.
 
 # Analysis and Results
 
@@ -223,65 +105,16 @@ Our logistic regression model uses BMI to estimate the probability that a respon
 
 To judge whether our logistic regression model is actually learning from BMI, we compared it with a dummy classifier that ignores BMI entirely and always predicts the most common class, "no diabetes". Because most respondents in our data set do not have diabetes, this baseline achieves a high accuracy without identifying a single diabetes case, giving it a recall and F1 score of zero. Comparing the two models shows how much predictive value BMI adds beyond simply guessing the majority class, and it highlights why accuracy alone is a misleading measure of performance for imbalanced data such as ours.
 
-```{python}
-#| output: false
-# baseline model: always predicts the most common class (no diabetes)
-# used to check that our model does better than simply guessing
-dummy_model = DummyClassifier(strategy="most_frequent")
-dummy_model.fit(X_train, y_train)
-```
-
-## Predicting diabetes status on the test set
-
-```{python}
-# predict diabetes using the test data
-logistic_pred = logistic_search.predict(X_test)
-dummy_pred = dummy_model.predict(X_test)
-```
-
 ## Evaluating model performance
 
-We evaluated both models on the test set using accuracy, precision, recall, F1 score, and the area under the receiver operating characteristic curve (ROC AUC), which measures how well a model ranks respondents with diabetes above those without, regardless of the classification threshold.
-
-```{python}
-# calculate accuracy, precision, recall, F1 score and ROC AUC for both models
-def get_scores(y_true, y_pred, y_prob):
-    return {
-        "Accuracy": accuracy_score(y_true, y_pred),
-        "Precision": precision_score(y_true, y_pred, zero_division=0),
-        "Recall": recall_score(y_true, y_pred, zero_division=0),
-        "F1 score": f1_score(y_true, y_pred, zero_division=0),
-        "ROC AUC": roc_auc_score(y_true, y_prob)
-    }
-
-# predicted probabilities for diabetes
-logistic_prob = logistic_search.predict_proba(X_test)[:,1]
-dummy_prob = dummy_model.predict_proba(X_test)[:,1]
-
-# save results on the test set
-score_results = pd.DataFrame(
-    [get_scores(y_test, dummy_pred, dummy_prob), get_scores(y_test, logistic_pred, logistic_prob)],
-    index=["Dummy classifier (baseline)", "Logistic regression"]
-)
-```
-
-```{python}
-# compare the predicted and actual diabetes status
-confusion_matrix = pd.crosstab(
-    y_test,
-    logistic_pred,
-    rownames=["Actual diabetes status"],
-    colnames=["Predicted diabetes status"]
-)
-```
+We evaluated both models on the test set using accuracy, precision, recall, F1 score, and the area under the receiver operating characteristic curve (ROC AUC), which measures how well a model ranks respondents with diabetes above those without, regardless of the classification threshold. The scores and the confusion matrix are computed by `scripts/05_model_evaluation.py`.
 
 ### Test set scores
 
 ```{python}
 #| label: tbl-test-scores
 #| tbl-cap: "Test set performance of the dummy classifier and the logistic regression model."
-# accuracy, precision, recall, F1 score and ROC AUC in a df
-score_results.round(3)
+test_scores
 ```
 
 ### Confusion matrix
@@ -289,32 +122,26 @@ score_results.round(3)
 ```{python}
 #| label: tbl-confusion-matrix
 #| tbl-cap: "Confusion matrix of the logistic regression model on the test set."
-# confusion matrix with plain-language labels for display
-# (the numeric version is kept for the calculations below)
-status_labels = {0: "No diabetes", 1: "Diabetes or prediabetes"}
-confusion_matrix.rename(index=status_labels, columns=status_labels)
+confusion_matrix
 ```
 
 ## Interpreting the results
 
 ```{python}
-
-#### IMPORTANT : WE STILL NEED TO MOVE THIS TO A SCRIPT
-
-# values reported in the text below, so the numbers update automatically
+# values reported in the text below, read from the saved tables so they update automatically
 # Markdown() keeps the formatting (e.g. trailing zeros) when shown inline
-from IPython.display import Markdown
+logistic_scores = test_scores.loc["Logistic regression"]
 
-logistic_scores = score_results.loc["Logistic regression"]
+accuracy_text = Markdown(f"{logistic_scores['Accuracy']:.1%}")
+f1_text = Markdown(f"{logistic_scores['F1 score']:.3f}")
+recall_text = Markdown(f"{logistic_scores['Recall']:.1%}")
+auc_text = Markdown(f"{logistic_scores['ROC AUC']:.3f}")
 
-accuracy_text = Markdown(f"{logistic_scores['Accuracy']:.2%}")
-f1_text = Markdown(f"{logistic_scores['F1 score']:.4f}")
-recall_text = Markdown(f"{logistic_scores['Recall']:.2%}")
-auc_text = Markdown(f"{logistic_scores['ROC AUC']:.4f}")
-
-true_positives = int(confusion_matrix.loc[1, 1])
-false_negatives = int(confusion_matrix.loc[1, 0])
-false_positives = int(confusion_matrix.loc[0, 1])
+# rows are the actual status, columns the predicted status
+diabetes, no_diabetes = "Diabetes or prediabetes", "No diabetes"
+true_positives = int(confusion_matrix.loc[diabetes, diabetes])
+false_negatives = int(confusion_matrix.loc[diabetes, no_diabetes])
+false_positives = int(confusion_matrix.loc[no_diabetes, diabetes])
 ```
 
 As shown in @tbl-test-scores, the logistic regression model has an accuracy of `{python} accuracy_text` and an F1 score of `{python} f1_text` on the test data. The model correctly identified `{python} true_positives` diabetes cases but failed to identify `{python} false_negatives` cases, resulting in a recall of `{python} recall_text` (@tbl-confusion-matrix).

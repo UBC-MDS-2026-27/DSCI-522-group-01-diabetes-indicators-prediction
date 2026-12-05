@@ -15,7 +15,7 @@ Examples
 --------
 Run from the root of the repository, in the container:
 
-    docker compose run --rm analysis-env uv run python scripts/05_evaluate_models.py \
+    docker compose run --rm analysis-env uv run python scripts/05_model_evaluation.py \
         --test-data data/processed/test.csv \
         --logistic-model-from results/models/logistic_model.pkl \
         --dummy-model-from results/models/dummy_model.pkl \

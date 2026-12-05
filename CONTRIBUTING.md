@@ -150,6 +150,7 @@ docker compose run --rm analysis-env uv run python scripts/03_eda.py
 docker compose run --rm analysis-env uv run python scripts/04_model_pipeline.py
 docker compose run --rm analysis-env uv run python scripts/05_model_evaluation.py
 ```
+By default analysis outputs are saved to their corresponding folder within the results director (figures, models, tables).
 
 ### Contributing to the analysis
 

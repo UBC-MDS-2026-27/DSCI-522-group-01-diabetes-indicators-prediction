@@ -17,8 +17,7 @@ Each row in the data set represents one survey respondent, giving 253,680 rows a
 
 ## Report
 
-The final report can be found:
-<https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/>
+The final report is published on GitHub Pages at <https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/>.
 
 ## Usage 
 
@@ -53,39 +52,39 @@ docker compose pull
 
 ### 3. Run the analysis
 
-The analysis is split into five scripts. Run them in this order, because each script reads files that an earlier one wrote. Each command is one line, so it works in any terminal on Mac, Windows and Linux. Because of `--rm`, the container is removed by itself when a command finishes, so there is nothing to stop afterwards.
+The analysis is split into five scripts in the `scripts/` folder. Run them in this order, because each script reads the files that an earlier one wrote. Each command is one line, so it works in any terminal on Mac, Windows and Linux. Because of `--rm`, the container is removed by itself when a command finishes, so there is nothing to stop afterwards.
 
-First, download the raw data from the UCI Machine Learning Repository (you need an internet connection):
-
-```bash
-docker compose run --rm analysis-env uv run python scripts/01_download_data.py --dataset-id 891 --write-to data/raw/cdc_diabetes_health_indicators.csv
-```
-
-Next, validate the data and split them into training and test sets. If the data fail a validation check, this script stops with an error that lists every failed check, and it does not save the training and test sets:
+First, download the raw data from the UCI Machine Learning Repository (you need an internet connection). This saves `cdc_diabetes_health_indicators.csv` in `data/raw/`:
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/02_clean_validate_split.py --raw-data data/raw/cdc_diabetes_health_indicators.csv --data-to data/processed --seed 522
+docker compose run --rm analysis-env uv run python scripts/01_download_data.py --dataset-id 891 --data-to data/raw
 ```
 
-Then make the figure and the summary table for the exploratory data analysis:
+Next, validate the raw data and split them into training and test sets. If the data fail a validation check, this script stops with an error that lists every failed check, and it does not save the training and test sets. Otherwise, it saves `train.csv` and `test.csv` in `data/processed/`:
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/02_clean_validate_split.py --raw-data data/raw --data-to data/processed --seed 522
+```
+
+Then make the figure and the summary table for the exploratory data analysis, using the training data only:
 
 ```bash
 docker compose run --rm analysis-env uv run python scripts/03_eda.py --train-data data/processed/train.csv --plot-to results/figures/bmi_distribution.png --table-to results/tables/bmi_summary.csv
 ```
 
-After that, choose between a standard and a class-balanced logistic regression with cross-validation, and fit it and the baseline dummy classifier on the training data:
+After that, use cross-validation to choose between a standard and a class-balanced logistic regression, and fit it and the baseline dummy classifier on the training data. This saves both models in `results/models/` and the cross-validation result in `results/tables/`:
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/04_model_pipeline.py --train-data data/processed/train.csv --models-to results/models --table-to results/tables/cv_results.csv --seed 522
+docker compose run --rm analysis-env uv run python scripts/04_model_pipeline.py --training-data data/processed/train.csv --model-to results/models --table-to results/tables/cv_results.csv --seed 522
 ```
 
-Finally, evaluate both models on the test data:
+Finally, evaluate both models on the test data. This saves the test set scores and the confusion matrix in `results/tables/`:
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/05_model_evaluation.py --test-data data/processed/test.csv --models-from results/models --tables-to results/tables
+docker compose run --rm analysis-env uv run python scripts/05_model_evaluation.py --test-data data/processed/test.csv --logistic-model-from results/models/logistic_model.pkl --dummy-model-from results/models/dummy_model.pkl --results-to results/tables
 ```
 
-To see what each argument of a script does, run it with `--help`, for example `docker compose run --rm analysis-env uv run python scripts/03_eda.py --help`.
+To see what each argument of a script does, run the script with `--help`, for example `docker compose run --rm analysis-env uv run python scripts/03_eda.py --help`.
 
 ### 4. Render the report
 
@@ -95,7 +94,7 @@ Once all five scripts have finished, render the report:
 docker compose run --rm analysis-env uv run quarto render
 ```
 
-The report does not run the analysis itself. It reads the figures and tables that the scripts saved in `results/`, so you need to run the scripts first. The rendered report is written to `docs/index.html`, replacing the version in this repository.
+The report does not run the analysis itself. It reads the figure in `results/figures/` and the tables in `results/tables/` that the scripts saved, so you need to run the scripts first; otherwise rendering stops with an error saying that a file was not found. The rendered report is written to `docs/index.html`, replacing the version in this repository. Open that file in a web browser to read the report.
 
 If you see an error such as "Cannot connect to the Docker daemon", Docker Desktop is not running. Open it, wait until the Docker engine is running, and run the command again.
 

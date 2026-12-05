@@ -1,15 +1,13 @@
-
 import pickle
+from pathlib import Path
+
 import click
 import pandas as pd
-
-from pathlib import Path
 from sklearn.dummy import DummyClassifier
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GridSearchCV
-
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 
 @click.command()
@@ -17,71 +15,106 @@ from sklearn.model_selection import GridSearchCV
     "--training-data",
     type=click.Path(exists=True, dir_okay=False),
     default="data/processed/train.csv",
-    required=True,
+    show_default=True,
     help="Path to the training data (.csv).",
 )
 @click.option(
     "--model-to",
     type=click.Path(file_okay=False),
-    default="results",
-    required=True,
-    help="Folder to save the fitted model in (created if it doesn't exist).",
+    default="results/models",
+    show_default=True,
+    help="Folder to save the fitted models in (created if it doesn't exist).",
 )
+@click.option(
+    "--table-to",
+    type=click.Path(dir_okay=False),
+    default="results/tables/cv_results.csv",
+    show_default=True,
+    help="Path to save the cross-validation result table (.csv).",
+)
+@click.option(
+    "--seed",
+    type=int,
+    default=522,
+    show_default=True,
+    help="Random seed for the logistic regression.",
+)
+def main(training_data, model_to, table_to, seed):
+    """
+    Fit the logistic regression and the dummy classifier on the training data.
 
-def train(training_data, model_to):
+    \f
+    Parameters
+    ----------
+    training_data : str
+        Path to the training data CSV saved by 02_clean_validate_split.py.
+    model_to : str
+        Folder where logistic_model.pkl and dummy_model.pkl are saved.
+    table_to : str
+        Path where the cross-validation result table is saved.
+    seed : int
+        Random seed passed to the logistic regression.
 
-    # read in training data
+    Returns
+    -------
+    None
+        Saves the two fitted models and the cross-validation table.
+    """
     train_df = pd.read_csv(training_data)
 
     # select BMI as the prediction feature and diabetes as the target
-    X_train = train_df[["BMI"]] # output from 02
-    y_train = train_df["Diabetes_binary"] # output from 02
-
-    # create the logistic regression model
-    logistic_model = make_pipeline(
-        StandardScaler(),
-        LogisticRegression(max_iter=1000)
-    )
+    X_train = train_df[["BMI"]]
+    y_train = train_df["Diabetes_binary"]
 
     # baseline model: always predicts the most common class (no diabetes)
     # used to check that our model does better than simply guessing
     dummy_model = DummyClassifier(strategy="most_frequent")
     dummy_model.fit(X_train, y_train)
 
-
-    # compare regular and balanced logistic regression
-    param_grid_logistic = {
-        "logisticregression__class_weight": [None, "balanced"]
-    }
-
-    # use F1 score to balance precision and recall
-    logistic_search = GridSearchCV(
-        estimator=logistic_model,
-        param_grid=param_grid_logistic,
-        cv=3,
-        scoring="f1",
-        n_jobs=-1
+    # logistic regression on standardized BMI
+    logistic_model = make_pipeline(
+        StandardScaler(),
+        LogisticRegression(max_iter=1000, random_state=seed),
     )
 
-    # train the model (semicolon hides the model printout)
+    # compare regular and balanced logistic regression, using F1 score
+    # to balance precision and recall
+    logistic_search = GridSearchCV(
+        estimator=logistic_model,
+        param_grid={"logisticregression__class_weight": [None, "balanced"]},
+        cv=3,
+        scoring="f1",
+        n_jobs=-1,
+    )
     logistic_search.fit(X_train, y_train)
 
-    # report the selected class weighting and cross-validation F1 score in plain language
+    # describe the selected class weighting in plain language
     best_weight = logistic_search.best_params_["logisticregression__class_weight"]
-    click.echo(f"Selected model: {'class-balanced' if best_weight == 'balanced' else 'standard (unweighted)'}")
-    click.echo(f"Mean cross-validation F1 score: {logistic_search.best_score_:.4f}")
+    selected = "Class-balanced" if best_weight == "balanced" else "Standard (unweighted)"
+    cv_results = pd.DataFrame(
+        {
+            "Selected model": [selected],
+            "Mean cross-validation F1 score": [round(logistic_search.best_score_, 4)],
+        }
+    )
 
-    # initialize paths for saving
+    # save the fitted models for 05_model_evaluation.py
     model_path = Path(model_to)
     model_path.mkdir(parents=True, exist_ok=True)
-
-    # save the dummy model
     with open(model_path / "dummy_model.pkl", "wb") as f:
         pickle.dump(dummy_model, f)
-
-    # save the model
     with open(model_path / "logistic_model.pkl", "wb") as f:
         pickle.dump(logistic_search.best_estimator_, f)
 
+    # save the cross-validation result for the report
+    table_path = Path(table_to)
+    table_path.parent.mkdir(parents=True, exist_ok=True)
+    cv_results.to_csv(table_path, index=False)
+
+    click.echo(f"Selected model: {selected}")
+    click.echo(f"Mean cross-validation F1 score: {logistic_search.best_score_:.4f}")
+    click.echo(f"Saved the models to {model_path} and the table to {table_path}")
+
+
 if __name__ == "__main__":
-    train()
+    main()

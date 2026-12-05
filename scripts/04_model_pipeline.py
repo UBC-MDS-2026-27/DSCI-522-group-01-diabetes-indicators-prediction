@@ -1,3 +1,25 @@
+"""Fit a BMI-only logistic regression and a baseline dummy classifier.
+
+This script reads the training set saved by 02_clean_validate_split.py. It uses
+grid search with 3-fold cross-validation (F1 score) to choose between a standard
+and a class-balanced logistic regression, and fits a dummy classifier that always
+predicts the most common class as a baseline. It saves:
+
+- both fitted models (.pkl), for 05_model_evaluation.py
+- a table with the selected class weighting and its mean cross-validation
+  F1 score (.csv), for the report
+
+Examples
+--------
+Run from the root of the repository, in the container:
+
+    docker compose run --rm analysis-env uv run python scripts/04_model_pipeline.py \
+        --training-data data/processed/train.csv \
+        --model-to results/models \
+        --table-to results/tables/cv_results.csv \
+        --seed 522
+"""
+
 import pickle
 from pathlib import Path
 

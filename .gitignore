@@ -9,4 +9,3 @@ env/
 .Rhistory
 __pycache__/
 *_files/
-results/models/

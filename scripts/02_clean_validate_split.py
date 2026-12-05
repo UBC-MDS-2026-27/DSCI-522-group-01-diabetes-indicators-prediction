@@ -1,22 +1,26 @@
 """
-Check correlations in the training split (checklist items 1 to 10 and 11 does not apply
-because we only have 1 feature in our model analysis).
-
-The feature-target check always runs. The feature-feature check only
-runs when FEATURES has more than one predictor; with BMI alone there
-are no feature pairs to compare, so a message says so instead.
-
-Parameters
-----------
-train_df : pandas.DataFrame
-    Training split with the columns in FEATURES and TARGET.
-
-Returns
--------
-None
-    Raises a pandera SchemaError if a feature-target correlation is
-    undefined or above MAX_ABS_CORRELATION. A feature-feature
-    correlation above the threshold only raises a warning.
+Validate, clean and split the diabetes health indicators dataset.
+ 
+This script reads the raw data saved by 01_download_data.py and checks it with
+pandera before using it: the file format, column names and types, missing
+values, empty and duplicate rows, BMI values, target categories and the share
+of each diabetes class. It then keeps BMI and Diabetes_binary, makes a
+stratified 80/20 train/test split, checks correlations on the training split
+only, and saves both sets.
+ 
+A failed check stops the script before anything is saved, except the
+duplicates check, which only warns: the survey has no respondent IDs, so
+identical rows can be different people and all rows are kept.
+ 
+Examples
+--------
+Run from the root of the repository, in the container:
+ 
+    docker compose run --rm analysis-env \
+        uv run python scripts/02_clean_validate_split.py \
+        --raw-data data/raw \
+        --data-to data/processed \
+        --seed 522
 """
 
 from pathlib import Path
@@ -85,7 +89,7 @@ def validate_training_correlations(train_df):
                 raise_warning=True,
             )
         )
-    
+
     pa.DataFrameSchema(checks=checks).validate(train_df)
     if len(FEATURES) == 1:
         click.echo("Feature–feature correlation is not applicable with one predictor.")
@@ -149,7 +153,9 @@ def main(raw_data, data_to, seed):
     ) as exc:
         raise click.ClickException(f"Could not read CSV {raw_path}: {exc}") from exc
     if not isinstance(df.index, pd.RangeIndex):
-        raise click.ClickException(f"CSV rows contain more fields than the header: {raw_path}")
+        raise click.ClickException(
+            f"CSV rows contain more fields than the header: {raw_path}"
+        )
 
     RAW_SCHEMA.validate(df)
 

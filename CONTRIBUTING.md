@@ -122,11 +122,6 @@ More detail: [Working in a container over ssh with Positron](https://ubc-dsci.gi
 
 </details>
 
-To re-run the analysis and render the report without opening the container:
-
-``` bash
-docker compose run --rm analysis-env uv run quarto render
-```
 ### Analysis workflow
 
 Our analysis is split into five Python scripts in the `scripts/` folder. Each script is one step of the analysis and reads the files that the previous script saved, so run them in order, from 01 to 05.

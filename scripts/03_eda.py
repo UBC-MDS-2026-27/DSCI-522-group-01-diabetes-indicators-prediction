@@ -1,31 +1,21 @@
 """
-Validate the raw data, split it, and save the training and test sets.
-
-Parameters
-----------
-raw_data : str
-    Directory containing cdc_diabetes_health_indicators.csv.
-    Default is "data/raw".
-data_to : str
-    Directory where train.csv and test.csv are saved.
-    Default is "data/processed".
-seed : int
-    Random seed for the stratified 80/20 train/test split.
-    Default is 522.
-
-Returns
--------
-None
-    Saves train.csv and test.csv (BMI and Diabetes_binary) to
-    `data_to`.
-
-Raises
-------
-click.ClickException
-    if the raw file cannot be read as a CSV, or a row has more fields
-    than the header.
-pandera.errors.SchemaError
-    If the data fail a validation check.
+Exploratory data analysis of BMI by diabetes status, on the training data.
+ 
+This script reads the training set saved by 02_clean_validate_split.py and saves:
+ 
+- a density plot of BMI by diabetes status (.png)
+- a table of BMI summary statistics by diabetes status (.csv)
+ 
+Only the training data are used, so the test set stays unseen.
+ 
+Examples
+--------
+Run from the root of the repository, in the container:
+ 
+    docker compose run --rm analysis-env uv run python scripts/03_eda.py \
+        --train-data data/processed/train.csv \
+        --plot-to results/figures/bmi_distribution.png \
+        --table-to results/tables/bmi_summary.csv
 """
 
 from pathlib import Path

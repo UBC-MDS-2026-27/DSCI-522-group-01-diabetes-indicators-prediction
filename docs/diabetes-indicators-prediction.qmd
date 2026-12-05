@@ -298,6 +298,9 @@ confusion_matrix.rename(index=status_labels, columns=status_labels)
 ## Interpreting the results
 
 ```{python}
+
+#### IMPORTANT : WE STILL NEED TO MOVE THIS TO A SCRIPT
+
 # values reported in the text below, so the numbers update automatically
 # Markdown() keeps the formatting (e.g. trailing zeros) when shown inline
 from IPython.display import Markdown

@@ -90,7 +90,9 @@ def main(training_data, model_to, table_to, seed):
 
     # describe the selected class weighting in plain language
     best_weight = logistic_search.best_params_["logisticregression__class_weight"]
-    selected = "Class-balanced" if best_weight == "balanced" else "Standard (unweighted)"
+    selected = (
+        "Class-balanced" if best_weight == "balanced" else "Standard (unweighted)"
+    )
     cv_results = pd.DataFrame(
         {
             "Selected model": [selected],

@@ -53,11 +53,9 @@ def main(raw_data, data_to, seed):
         Saves train.csv and test.csv to the output directory.
     """
     # read the raw dataset
-    df = pd.read_csv(
-        Path(raw_data) / "cdc_diabetes_health_indicators.csv"
-    )
+    df = pd.read_csv(Path(raw_data) / "cdc_diabetes_health_indicators.csv")
 
-    # TODO Implement data validation... 
+    # TODO Implement data validation...
 
     # select the predictor and target columns
     df = df[["BMI", "Diabetes_binary"]]

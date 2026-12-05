@@ -1,3 +1,27 @@
+"""Evaluate fitted models on the test data and save their performance metrics.
+
+This script reads the test set saved by 02_clean_validate_split.py and the
+fitted models saved by 04_model_pipeline.py, then saves:
+
+- a table comparing the test scores of the dummy classifier (baseline) and
+  logistic regression (.csv)
+- a confusion matrix for the logistic regression, with diabetes status
+  labels (.csv)
+
+The evaluation metrics include accuracy, precision, recall, F1 score and
+ROC AUC. All scores are rounded to three decimal places.
+
+Examples
+--------
+Run from the root of the repository, in the container:
+
+    docker compose run --rm analysis-env uv run python scripts/05_model_evaluation.py \
+        --test-data data/processed/test.csv \
+        --logistic-model-from results/models/logistic_model.pkl \
+        --dummy-model-from results/models/dummy_model.pkl \
+        --results-to results/tables
+"""
+
 import pickle
 from pathlib import Path
 

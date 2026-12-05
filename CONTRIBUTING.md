@@ -127,6 +127,46 @@ To re-run the analysis and render the report without opening the container:
 ``` bash
 docker compose run --rm analysis-env uv run quarto render
 ```
+### Analysis workflow
+
+Our analysis is split into five individual python scripts located inside our scripts/ directory. Each script represents a part of our analysis so it is important to run each script in order (from 01 to 05). 
+
+01_download_data.py: Downloads the original dataset.
+
+02_clean_validate_split.py: Cleans and validates the data, then creates the training and test sets.
+
+03_eda.py: Performs exploratory data analysis using the training data.
+
+04_model_pipeline.py: Fits and saves the machine learning models.
+
+05_model_evaluation.py: Evaluates the fitted models using the test data and saves the evaluation results
+
+Each script should be run from the root directory of the repository within a Docker container with the following commands:
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/01_download_data.py
+docker compose run --rm analysis-env uv run python scripts/02_clean_validate_split.py
+docker compose run --rm analysis-env uv run python scripts/03_eda.py
+docker compose run --rm analysis-env uv run python scripts/04_model_pipeline.py
+docker compose run --rm analysis-env uv run python scripts/05_model_evaluation.py
+```
+By default analysis outputs are saved to their corresponding folder within the results director (figures, models, tables).
+
+### Contributing to the analysis
+
+When contributing to the analysis please:
+
+* Keep each stage of the analysis in its corresponding script.
+
+* Follow the existing numbered naming convention when adding new scripts.
+
+* Include descriptive docstrings explaining each script's purpose, inputs, outputs, and execution examples.
+
+* Include appropriate data validation checks to ensure data quality and consistency.
+
+* Keep the test set separate from exploratory data analysis and model development.
+
+* Save generated figures, models, and tables in their designated output directories.
 
 ### Adding or updating a package
 

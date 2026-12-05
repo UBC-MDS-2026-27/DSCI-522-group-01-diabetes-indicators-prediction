@@ -62,6 +62,9 @@ def main(dataset_id, url, data_to):
             axis=1,
         )
 
+    if df.empty:
+        raise click.ClickException("The downloaded dataset is empty.")
+
     # create the output directory
     raw_dir = Path(data_to)
     raw_dir.mkdir(parents=True, exist_ok=True)

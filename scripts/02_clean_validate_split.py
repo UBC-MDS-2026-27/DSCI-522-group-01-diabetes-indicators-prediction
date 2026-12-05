@@ -1,4 +1,23 @@
-"""Clean and split the diabetes health indicators dataset."""
+"""
+Check correlations in the training split (checklist items 1 to 10 and 11 does not apply
+because we only have 1 feature in our model analysis).
+
+The feature-target check always runs. The feature-feature check only
+runs when FEATURES has more than one predictor; with BMI alone there
+are no feature pairs to compare, so a message says so instead.
+
+Parameters
+----------
+train_df : pandas.DataFrame
+    Training split with the columns in FEATURES and TARGET.
+
+Returns
+-------
+None
+    Raises a pandera SchemaError if a feature-target correlation is
+    undefined or above MAX_ABS_CORRELATION. A feature-feature
+    correlation above the threshold only raises a warning.
+"""
 
 from pathlib import Path
 
@@ -66,7 +85,7 @@ def validate_training_correlations(train_df):
                 raise_warning=True,
             )
         )
-
+    
     pa.DataFrameSchema(checks=checks).validate(train_df)
     if len(FEATURES) == 1:
         click.echo("Feature–feature correlation is not applicable with one predictor.")

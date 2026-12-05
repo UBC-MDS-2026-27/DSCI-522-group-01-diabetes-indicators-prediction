@@ -1,4 +1,26 @@
-"""Download the diabetes health indicators dataset."""
+"""Validate, clean and split the diabetes health indicators dataset.
+
+This script reads the raw data saved by 01_download_data.py and checks it with
+pandera before using it: the file format, column names and types, missing
+values, empty and duplicate rows, BMI values, target categories and the share
+of each diabetes class. It then keeps BMI and Diabetes_binary, makes a
+stratified 80/20 train/test split, checks correlations on the training split
+only, and saves both sets.
+
+A failed check stops the script before anything is saved, except the
+duplicates check, which only warns: the survey has no respondent IDs, so
+identical rows can be different people and all rows are kept.
+
+Examples
+--------
+Run from the root of the repository, in the container:
+
+    docker compose run --rm analysis-env \
+        uv run python scripts/02_clean_validate_split.py \
+        --raw-data data/raw \
+        --data-to data/processed \
+        --seed 522
+"""
 
 from pathlib import Path
 import click

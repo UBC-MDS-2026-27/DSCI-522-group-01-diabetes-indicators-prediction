@@ -122,35 +122,35 @@ More detail: [Working in a container over ssh with Positron](https://ubc-dsci.gi
 
 </details>
 
-To re-run the analysis and render the report without opening the container:
-
-``` bash
-docker compose run --rm analysis-env uv run quarto render
-```
 ### Analysis workflow
 
-Our analysis is split into five individual python scripts located inside our scripts/ directory. Each script represents a part of our analysis so it is important to run each script in order (from 01 to 05). 
+Our analysis is split into five Python scripts in the `scripts/` folder. Each script is one step of the analysis and reads the files that the previous script saved, so run them in order, from 01 to 05.
 
-01_download_data.py: Downloads the original dataset.
+- `01_download_data.py` downloads the original data set from the UCI Machine Learning Repository.
+- `02_clean_validate_split.py` validates and cleans the data, then creates the training and test sets.
+- `03_eda.py` makes the exploratory figure and summary table from the training data.
+- `04_model_pipeline.py` fits and saves the models.
+- `05_model_evaluation.py` evaluates the fitted models on the test data and saves the results.
 
-02_clean_validate_split.py: Cleans and validates the data, then creates the training and test sets.
-
-03_eda.py: Performs exploratory data analysis using the training data.
-
-04_model_pipeline.py: Fits and saves the machine learning models.
-
-05_model_evaluation.py: Evaluates the fitted models using the test data and saves the evaluation results
-
-Each script should be run from the root directory of the repository within a Docker container with the following commands:
+Run each script from the root of the repository, in the Docker container, with the following commands:
 
 ```bash
 docker compose run --rm analysis-env uv run python scripts/01_download_data.py
 docker compose run --rm analysis-env uv run python scripts/02_clean_validate_split.py
-docker compose run --rm analysis-env uv run python scripts/03_eda.py
+docker compose run --rm analysis-env uv run python scripts/03_eda.py --train-data data/processed/train.csv --plot-to results/figures/bmi_distribution.png --table-to results/tables/bmi_summary.csv
 docker compose run --rm analysis-env uv run python scripts/04_model_pipeline.py
 docker compose run --rm analysis-env uv run python scripts/05_model_evaluation.py
 ```
-By default analysis outputs are saved to their corresponding folder within the results director (figures, models, tables).
+
+Scripts 01, 02, 04 and 05 use their default input and output paths when run without arguments; `03_eda.py` needs its paths given, as above. The data are saved in `data/raw/` and `data/processed/`, and the analysis outputs are saved in the `results/` directory (`figures/`, `models/` and `tables/`). To see a script's arguments and their defaults, run it with `--help`.
+
+Once all five scripts have run, render the report:
+
+```bash
+docker compose run --rm analysis-env uv run quarto render
+```
+
+The report does not run the analysis itself; it reads the figure and tables that the scripts saved in `results/`, so run the scripts first.
 
 ### Contributing to the analysis
 

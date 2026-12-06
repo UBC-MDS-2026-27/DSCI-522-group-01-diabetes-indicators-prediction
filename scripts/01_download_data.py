@@ -1,4 +1,20 @@
-"""Download the diabetes health indicators dataset."""
+"""
+Download the diabetes health indicators dataset.
+
+This script downloads the CDC Diabetes Health Indicators data set from the UCI
+Machine Learning Repository (ID 891) with the ucimlrepo package, or from a CSV
+URL if one is given. It combines the features and the target into one data
+frame, stops with an error if the data set is empty, and saves it as
+cdc_diabetes_health_indicators.csv.
+
+Examples
+--------
+Run from the root of the repository, in the container:
+
+    docker compose run --rm analysis-env uv run python scripts/01_download_data.py \
+        --dataset-id 891 \
+        --data-to data/raw
+"""
 
 from pathlib import Path
 import click
@@ -61,6 +77,9 @@ def main(dataset_id, url, data_to):
             [dataset.data.features, dataset.data.targets],
             axis=1,
         )
+
+    if df.empty:
+        raise click.ClickException("The downloaded dataset is empty.")
 
     # create the output directory
     raw_dir = Path(data_to)

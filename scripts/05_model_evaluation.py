@@ -22,47 +22,19 @@ Run from the root of the repository, in the container:
         --results-to results/tables
 """
 
+import os
 import pickle
+import sys
 from pathlib import Path
 
 import click
 import pandas as pd
-from sklearn.metrics import (
-    accuracy_score,
-    f1_score,
-    precision_score,
-    recall_score,
-    roc_auc_score,
-)
+
+# let Python find the src/ folder in the root of the repository
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.get_scores import get_scores
 
 STATUS_LABELS = {0: "No diabetes", 1: "Diabetes or prediabetes"}
-
-
-def get_scores(y_true, y_pred, y_prob):
-    """
-    Score a model's test set predictions.
-
-    Parameters
-    ----------
-    y_true : array-like
-        Actual diabetes status (0 or 1).
-    y_pred : array-like
-        Predicted diabetes status (0 or 1).
-    y_prob : array-like
-        Predicted probability of diabetes.
-
-    Returns
-    -------
-    dict
-        Accuracy, precision, recall, F1 score and ROC AUC.
-    """
-    return {
-        "Accuracy": accuracy_score(y_true, y_pred),
-        "Precision": precision_score(y_true, y_pred, zero_division=0),
-        "Recall": recall_score(y_true, y_pred, zero_division=0),
-        "F1 score": f1_score(y_true, y_pred, zero_division=0),
-        "ROC AUC": roc_auc_score(y_true, y_prob),
-    }
 
 
 @click.command()

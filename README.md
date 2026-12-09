@@ -50,90 +50,39 @@ Without this ssh key, Docker will automatically make a folder named `~/.ssh/id_e
 docker compose pull
 ```
 
-### 3. Run the analysis
+### 3. Run the whole analysis
 
-The analysis is split into five scripts in the `scripts/` folder. Run them in this order, because each script reads the files that an earlier one wrote. Each command is one line, so it works in any terminal on Mac, Windows and Linux. Because of `--rm`, the container is removed by itself when a command finishes, so there is nothing to stop afterwards.
-
-Every command first prints two lines from Docker, such as `Container dsci-522-...-run-... Creating` and `Container dsci-522-...-run-... Created`. These are normal and mean that Docker is starting the container. Below each command, we show what the script prints after those lines when it runs successfully.
-
-First, download the raw data from the UCI Machine Learning Repository (you need an internet connection). This saves `cdc_diabetes_health_indicators.csv` in `data/raw/`:
+The whole analysis runs with one command, using the `Makefile` in the root of this repository. Run it inside the Docker container:
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/01_download_data.py --dataset-id 891 --data-to data/raw
+docker compose run --rm analysis-env make all
 ```
 
-Expected output:
+This command downloads the raw data from the UCI Machine Learning Repository (so you need an internet connection), validates the data and splits them into training and test sets, makes the exploratory figure and table, fits and evaluates the models, renders the report, and publishes it to `docs/index.html`. The data are saved in `data/`, and the figures, tables and models are saved in `results/`. Because of `--rm`, the container is removed by itself when the command finishes, so there is nothing to stop afterwards.
 
-```
-Downloaded dataset: (253680, 22)
-Dataset saved to: data/raw/cdc_diabetes_health_indicators.csv
-```
+While it runs, the data validation step prints a warning that contains "Duplicate responses found". This warning is expected: about 9.5% of the survey responses are identical to another response, but the data set has no respondent IDs, so identical rows can come from different people, and we keep all of them on purpose. Any other failed validation check stops the analysis with an error that names the check.
 
-Next, validate the raw data and split them into training and test sets. This saves `train.csv` and `test.csv` in `data/processed/`:
+Make only reruns a step when its input files or its script have changed. If you run `make all` a second time without changing anything, it does nothing. To see the result, open `docs/index.html` in a web browser.
+
+### 4. Start again from scratch
+
+To delete everything that `make all` created, so that the next `make all` rebuilds the whole analysis, run:
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/02_clean_validate_split.py --raw-data data/raw --data-to data/processed --seed 522
+docker compose run --rm analysis-env make clean
 ```
 
-Expected output:
+This removes the downloaded and processed data, the figures, tables and models in `results/`, and the rendered report. It keeps `docs/`, because GitHub Pages publishes our report from that folder.
 
-```
-Feature–feature correlation is not applicable with one predictor.
-Training set: (202944, 2)
-Test set: (50736, 2)
-```
+### 5. Run the tests
 
-This script also prints a warning that contains "Duplicate responses found. Kept all rows because there are no participant IDs." This warning is expected and is not a problem. About 9.5% of the survey responses are identical to another response, but the data set has no respondent IDs, so identical rows can come from different people, and we keep all of them on purpose. The message about feature–feature correlation is also expected, because our model uses BMI as its only predictor, so there are no pairs of features to compare. Any other check that fails stops the script with an error that names the failed check, and the training and test sets are not saved. In that case, do not run the remaining scripts; the raw data have changed or are damaged, and running script 01 again to download a fresh copy is a good first step.
-
-Then make the figure and the summary table for the exploratory data analysis, using the training data only:
+The functions in `src/` have tests in `tests/`, written with pytest. To run all of them inside the container, run:
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/03_eda.py --train-data data/processed/train.csv --plot-to results/figures/bmi_distribution.png --table-to results/tables/bmi_summary.csv
+docker compose run --rm analysis-env uv run python -m pytest
 ```
 
-Expected output:
-
-```
-Saved the plot to results/figures/bmi_distribution.png and the table to results/tables/bmi_summary.csv
-```
-
-After that, use cross-validation to choose between a standard and a class-balanced logistic regression, and fit it and the baseline dummy classifier on the training data. This saves both models in `results/models/` and the cross-validation result in `results/tables/`. This step can take up to a minute:
-
-```bash
-docker compose run --rm analysis-env uv run python scripts/04_model_pipeline.py --training-data data/processed/train.csv --model-to results/models --table-to results/tables/cv_results.csv --seed 522
-```
-
-Expected output:
-
-```
-Selected model: Class-balanced
-Mean cross-validation F1 score: 0.3332
-Saved the models to results/models and the table to results/tables/cv_results.csv
-```
-
-Finally, evaluate both models on the test data. This saves the test set scores and the confusion matrix in `results/tables/`:
-
-```bash
-docker compose run --rm analysis-env uv run python scripts/05_model_evaluation.py --test-data data/processed/test.csv --logistic-model-from results/models/logistic_model.pkl --dummy-model-from results/models/dummy_model.pkl --results-to results/tables
-```
-
-Expected output:
-
-```
-Saved test_scores.csv and confusion_matrix.csv to results/tables
-```
-
-Because the train/test split and the models use a fixed random seed, you should get exactly the numbers shown above every time. To see what each argument of a script does, run the script with `--help`, for example `docker compose run --rm analysis-env uv run python scripts/03_eda.py --help`.
-
-### 4. Render the report
-
-Once all five scripts have finished, render the report:
-
-```bash
-docker compose run --rm analysis-env uv run quarto render
-```
-
-The report does not run the analysis itself. It reads the figure in `results/figures/` and the tables in `results/tables/` that the scripts saved, so you need to run the scripts first; otherwise rendering stops with an error saying that a file was not found. Quarto prints its progress while it renders, and finishes with a line that starts with `Output created:`. The rendered report is written to `docs/index.html`, replacing the version in this repository. Open that file in a web browser to read the report. If everything ran correctly, the report shows the BMI figure and three tables, and the "Interpreting the results" section reports an accuracy of 67.6%, an F1 score of 0.336 and a recall of 58.8% for the logistic regression model.
+Each test prints a dot when it passes, and pytest ends with a summary such as `16 passed`. If a test fails, pytest names the test and shows what it expected and what it got.
 
 If you see an error such as "Cannot connect to the Docker daemon", Docker Desktop is not running. Open it, wait until the Docker engine is running, and run the command again.
 

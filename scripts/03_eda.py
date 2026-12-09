@@ -18,13 +18,17 @@ Run from the root of the repository, in the container:
         --table-to results/tables/bmi_summary.csv
 """
 
+import os
+import sys
 from pathlib import Path
 
 import altair as alt
 import click
 import pandas as pd
 
-STATUS_LABELS = {0: "No diabetes", 1: "Diabetes or prediabetes"}
+# let Python find the src/ folder in the root of the repository
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.make_bmi_summary import STATUS_LABELS, make_bmi_summary
 
 
 def make_bmi_plot(train_df):
@@ -58,42 +62,6 @@ def make_bmi_plot(train_df):
         )
         .properties(title="BMI Distribution by Diabetes Status")
     )
-
-
-def make_bmi_summary(train_df):
-    """
-    Summarize BMI by diabetes status.
-
-    Parameters
-    ----------
-    train_df : pandas.DataFrame
-        Training data with the columns ``BMI`` and ``Diabetes_binary``
-        (0 = no diabetes, 1 = diabetes or prediabetes).
-
-    Returns
-    -------
-    pandas.DataFrame
-        One row per diabetes status, with the columns ``Diabetes status``,
-        ``Count``, ``Mean``, ``Median`` and ``Standard deviation``
-        (rounded to 2 decimals).
-    """
-    bmi_summary = (
-        train_df.groupby("Diabetes_binary")["BMI"]
-        .agg(["count", "mean", "median", "std"])
-        .rename(
-            index=STATUS_LABELS,
-            columns={
-                "count": "Count",
-                "mean": "Mean",
-                "median": "Median",
-                "std": "Standard deviation",
-            },
-        )
-        .round(2)
-    )
-    bmi_summary.index.name = "Diabetes status"
-    # keep the status labels as a normal column when saved to CSV
-    return bmi_summary.reset_index()
 
 
 @click.command()

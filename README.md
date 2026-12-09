@@ -4,8 +4,24 @@
 
 ## About
 
-### Summary 
-In this project, we investigated whether body mass index (BMI) can be used to predict diabetes status. We used the CDC Diabetes Health Indicators data set, which contains 253,680 survey responses from U.S. adults collected through the 2015 Behavioral Risk Factor Surveillance System, where the target indicates whether a respondent has diabetes or prediabetes. We trained a logistic regression model with BMI as the only predictor and compared it with a dummy classifier that always predicts "no diabetes". Because only a small proportion of respondents have diabetes, we used cross-validation to select a class-balanced model and evaluated performance mainly with the F1 score rather than accuracy. Exploratory analysis showed that respondents with diabetes tend to have higher BMI values. Our model correctly identified more than half of the diabetes cases in the test set, whereas the baseline identified none. However, our model had lower overall accuracy than the baseline because it produced a large number of false positives, and it still missed many true cases. These results suggest that BMI is a useful but limited predictor of diabetes on its own, and that a BMI-only model is not suitable for screening or diagnosis. Adding other known risk factors and validating the model on Canadian data would be needed before such a model could support Canadian public health efforts.
+# Summary
+
+```{python}
+#| echo: false
+# values for the summary, read from the tables the scripts saved
+logistic = test_scores.loc["Logistic regression"]
+diabetes = "Diabetes or prediabetes"
+n_test = int(confusion_matrix.to_numpy().sum())
+n_total_text = Markdown(f"{int(bmi_summary['Count'].sum()) + n_test:,}")
+n_diabetes_test_text = Markdown(f"{int(confusion_matrix.loc[diabetes].sum()):,}")
+n_found_text = Markdown(f"{int(confusion_matrix.loc[diabetes, diabetes]):,}")
+summary_recall_text = Markdown(f"{logistic['Recall']:.1%}")
+summary_precision_text = Markdown(f"{logistic['Precision']:.1%}")
+summary_f1_text = Markdown(f"{logistic['F1 score']:.3f}")
+summary_auc_text = Markdown(f"{logistic['ROC AUC']:.3f}")
+```
+
+In this project, we asked whether body mass index (BMI) alone can predict whether a U.S. adult has diabetes or prediabetes. We used the Centers for Disease Control and Prevention (CDC) Diabetes Health Indicators data set, which contains `{python} n_total_text` responses to the 2015 Behavioral Risk Factor Surveillance System (BRFSS) survey, and trained a class-balanced logistic regression model with BMI as its only predictor. On the test set, the model identified `{python} n_found_text` of the `{python} n_diabetes_test_text` respondents with diabetes or prediabetes, a recall of `{python} summary_recall_text`, whereas a baseline that always predicts "no diabetes" identified none. However, only `{python} summary_precision_text` of the respondents the model flagged actually had diabetes or prediabetes, giving an F1 score of `{python} summary_f1_text`, and its ROC AUC of `{python} summary_auc_text` shows that it ranks respondents only moderately better than chance (0.5). These results show that higher BMI is associated with diabetes, which supports its role as a risk factor, but that BMI on its own cannot reliably separate people with and without diabetes, so a BMI-only model is not suitable for screening or diagnosis. Its main limitations are that BMI was self-reported, that prediabetes and diabetes were grouped together, and that the data describe U.S. adults rather than Canadians. Adding other known risk factors and validating the model on Canadian data are natural next steps.
 
 ### Data
 

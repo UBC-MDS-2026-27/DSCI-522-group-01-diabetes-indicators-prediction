@@ -151,17 +151,14 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) if you would like to change the analysi
 
 Generative AI tools were used in parts of this project. Wherever generative AI contributed to the report or code, we added a note at that location stating where it was used and which AI tool generated the content (for example, "Claude AI helped generate this description…" or a code comment noting AI assistance). All AI-generated content was reviewed, edited, and verified by the authors, who take full responsibility for the final report. All contributors followed the UBC Master of Data Science (MDS) policies on the use of generative AI.
 
+
 ## License
 
-This project uses the
-[CDC Diabetes Health Indicators](https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators)
-dataset from the UCI Machine Learning Repository
-(https://doi.org/10.24432/C53919),
-originally derived from the CDC's 2015 Behavioral Risk Factor Surveillance System (BRFSS)
-and cleaned by Alex Teboul
-([Kaggle](https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset)).
-The dataset is released under the
-[CC0 1.0 Universal (Public Domain)](https://creativecommons.org/publicdomain/zero/1.0/) license.
+The report for this project is licensed under the [Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)](https://creativecommons.org/licenses/by-nc-nd/4.0/) license, and the software code is licensed under the [MIT License](https://opensource.org/license/mit). See [`LICENSE.md`](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/blob/main/LICENSE.md) for the full license text. If you reuse or build on this project, please cite it as:
+
+> Gutierrez, A., Siu, B., Chan, M., & Dimayacyac, M. (2026). *Diabetes Indicator Prediction*. GitHub. https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction
+
+The data come from the [CDC Diabetes Health Indicators](https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators) data set in the UCI Machine Learning Repository (https://doi.org/10.24432/C53919), which was derived from the CDC's 2015 Behavioral Risk Factor Surveillance System (BRFSS) and cleaned by Alex Teboul ([Kaggle](https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset)). The data set is released under the [CC0 1.0 Universal (Public Domain)](https://creativecommons.org/publicdomain/zero/1.0/) license.
 
 ## References
 

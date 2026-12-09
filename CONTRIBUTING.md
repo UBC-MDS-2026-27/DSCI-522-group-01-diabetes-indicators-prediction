@@ -124,7 +124,7 @@ More detail: [Working in a container over ssh with Positron](https://ubc-dsci.gi
 
 ### Analysis workflow
 
-Our analysis is split into five Python scripts in the `scripts/` folder. Each script is one step of the analysis and reads the files that the previous script saved, so run them in order, from 01 to 05.
+Our analysis is split into five Python scripts in the `scripts/` folder. Each script is one step of the analysis and reads the files that the previous script saved:
 
 - `01_download_data.py` downloads the original data set from the UCI Machine Learning Repository.
 - `02_clean_validate_split.py` validates and cleans the data, then creates the training and test sets.
@@ -132,25 +132,19 @@ Our analysis is split into five Python scripts in the `scripts/` folder. Each sc
 - `04_model_pipeline.py` fits and saves the models.
 - `05_model_evaluation.py` evaluates the fitted models on the test data and saves the results.
 
-Run each script from the root of the repository, in the Docker container, with the following commands:
+The `Makefile` in the root of the repository runs these steps in the right order, renders the report from `reports/` and publishes it to `docs/index.html`. Run the whole analysis inside the container with:
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/01_download_data.py
-docker compose run --rm analysis-env uv run python scripts/02_clean_validate_split.py
-docker compose run --rm analysis-env uv run python scripts/03_eda.py --train-data data/processed/train.csv --plot-to results/figures/bmi_distribution.png --table-to results/tables/bmi_summary.csv
-docker compose run --rm analysis-env uv run python scripts/04_model_pipeline.py
-docker compose run --rm analysis-env uv run python scripts/05_model_evaluation.py
+docker compose run --rm analysis-env make all
 ```
 
-Scripts 01, 02, 04 and 05 use their default input and output paths when run without arguments; `03_eda.py` needs its paths given, as above. The data are saved in `data/raw/` and `data/processed/`, and the analysis outputs are saved in the `results/` directory (`figures/`, `models/` and `tables/`). To see a script's arguments and their defaults, run it with `--help`.
-
-Once all five scripts have run, render the report:
+Make only reruns a step when its input files or its script have changed, so after you edit one script, `make all` reruns that step and the steps that depend on it, but not the others. To delete everything the pipeline created and start again from scratch, run:
 
 ```bash
-docker compose run --rm analysis-env uv run quarto render
+docker compose run --rm analysis-env make clean
 ```
 
-The report does not run the analysis itself; it reads the figure and tables that the scripts saved in `results/`, so run the scripts first.
+`make clean` removes the data in `data/`, the outputs in `results/` (`figures/`, `models/` and `tables/`) and the rendered report, but keeps `docs/`, because GitHub Pages publishes the report from it. Each rule in the `Makefile` has a comment that explains what it makes and which files it depends on.
 
 ### Contributing to the analysis
 
@@ -167,6 +161,27 @@ When contributing to the analysis please:
 * Keep the test set separate from exploratory data analysis and model development.
 
 * Save generated figures, models, and tables in their designated output directories.
+
+* Put reusable code in a function in its own file in `src/` (one function per file), with a numpy-style docstring that explains what it does, its arguments and what it returns. Import it in your script; scripts in `scripts/` need these lines above the import so Python can find `src/`:
+
+  ```python
+  import os
+  import sys
+
+  sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+  ```
+
+* Write tests for each function in `tests/test_<function>.py` with pytest: at least two tests for normal cases, one for an edge case, and one for an error (wrong input that should stop the function). Run all the tests inside the container before opening a pull request:
+
+  ```bash
+  docker compose run --rm analysis-env uv run python -m pytest
+  ```
+
+* If you add a new step to the analysis, add a rule for it to the `Makefile`, with its input files and script as dependencies, and a comment that explains it.
+
+* Format your code in the black style, for example with `docker compose run --rm analysis-env uvx black scripts/ src/ tests/`.
+
+* Do not commit generated files (`data/`, `results/` or the rendered report in `reports/`); `make all` rebuilds them. The only generated files we commit are in `docs/`, because GitHub Pages needs them.
 
 ### Adding or updating a package
 
@@ -188,7 +203,7 @@ Then merge the branch into `main` in a pull request.
 
 ### Publishing the report
 
-Rendering writes the report straight to docs/index.html, which is what GitHub Pages shows. After you re-render, commit docs/index.html with your changes so the published report stays up to date.
+GitHub Pages publishes the report from `docs/index.html`. `make all` renders the report and then copies it there with its `publish` step, and copies it again only when the report has changed. To publish an updated report, run `make all` in the container, then commit `docs/index.html` with your changes and push, so the published report stays up to date.
 
 ### Creating a branch
 

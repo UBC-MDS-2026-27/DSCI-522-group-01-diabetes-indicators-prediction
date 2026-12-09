@@ -58,17 +58,19 @@ From a public health perspective, it is important to understand the impact of di
 
 Our analysis investigates how well BMI predicts diabetes status in U.S. adults, with relevance to Canadian public health. Previous research has found that, when BMI values are correctly reported, they provide a good measure of obesity prevalence (Connor Gorber et al. 2008). If BMI can predict diabetes status, this would support obesity as a key risk factor and BMI as a measure of that risk. Our model provides insight into the risks associated with diabetes and a better understanding of the strength of those risks. A model describing the association between BMI and diabetes status can help inform health decisions and policy regarding diabetes.
 
-# Methods
-
 ## Data
 
 The data set used in this project is the CDC Diabetes Health Indicators data set, which contains health care statistics and lifestyle survey responses from U.S. adults along with their diabetes status. The data were originally collected by the CDC through the BRFSS, an annual health-related telephone survey (Centers for Disease Control and Prevention 2015). The version we use is a cleaned subset of the 2015 BRFSS survey prepared by Alex Teboul (Teboul 2021). It was sourced from the University of California, Irvine (UCI) Machine Learning Repository ("CDC Diabetes Health Indicators" 2017) and can be found [here](https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators).
 
-Each row in the data set represents one survey respondent, giving 253,680 rows and 21 features with no missing values. The target variable, diabetes status, indicates whether the respondent has no diabetes (0) or has prediabetes or diabetes (1). The features include chronic health conditions (e.g., high blood pressure, high cholesterol, heart disease), lifestyle factors (e.g., BMI, smoking, physical activity, fruit and vegetable consumption), health care access, self-rated physical and mental health, and demographic information (sex, age group, education, and income).
+Each row in the data set represents one survey respondent, giving `{python} n_total_text` rows and 21 features with no missing values. The target variable, diabetes status, is binary: respondents who reported having prediabetes or diabetes are grouped together in one class (1), and respondents without diabetes form the other class (0). Prediabetes and diabetes are therefore not separate groups in our analysis, so our model predicts whether a respondent has either condition rather than distinguishing between the two. The features include chronic health conditions (e.g., high blood pressure, high cholesterol, heart disease), lifestyle factors (e.g., BMI, smoking, physical activity, fruit and vegetable consumption), health care access, self-rated physical and mental health, and demographic information (sex, age group, education, and income).
 
 (Note: Claude AI helped generate this description of how the data were curated and made publicly available)
 
 The data are downloaded by `scripts/01_download_data.py`, which retrieves the "CDC Diabetes Health Indicators" entry from the UCI Machine Learning Repository (ID 891) using the ucimlrepo Python package. The package returns the features and the target variable as separate data frames, which the script combines into a single data set and saves as `cdc_diabetes_health_indicators.csv` in `data/raw/`.
+
+To answer this question, we used the CDC Diabetes Health Indicators data set, which contains `{python} n_total_text` survey responses from U.S. adults collected through the 2015 Behavioral Risk Factor Surveillance System (BRFSS), an annual health-related telephone survey run by the Centers for Disease Control and Prevention (Centers for Disease Control and Prevention 2015). The version we use was cleaned by Teboul (2021) and is publicly available from the University of California, Irvine (UCI) Machine Learning Repository ("CDC Diabetes Health Indicators" 2017), and its target groups respondents with prediabetes and respondents with diabetes into a single class, which we compare with respondents without diabetes.
+
+# Methods
 
 ## Splitting our data into training and test sets
 

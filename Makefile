@@ -102,3 +102,31 @@ clean :
 	rm -f reports/breast_cancer_predictor_report.html
 	rm -f reports/breast_cancer_predictor_report.pdf
 	rm -rf reports/breast_cancer_predictor_report_files
+
+
+# TO DO: REPLACE WHEN ALEX IS FINISHED MAKE FILE. REPLACE PART 6 and 7
+# # Delete a target if its command fails partway, so the next make reruns it.
+# .DELETE_ON_ERROR:
+
+# # 6. Render the whole website into docs/: the homepage (README.md), the report
+# # as HTML and PDF, and the about page. quarto render empties docs/ first.
+# # It depends on every file the website reads.
+# docs/index.html : _quarto.yml index.qmd about.qmd README.md \
+#     reports/diabetes-indicators-prediction.qmd \
+#     results/figures/bmi_distribution.png \
+#     results/tables/bmi_summary.csv \
+#     results/tables/cv_results.csv \
+#     results/tables/test_scores.csv \
+#     results/tables/confusion_matrix.csv
+# 	uv run quarto render
+
+# # 7. Publish: GitHub Pages serves the website from docs/.
+# # Commit and push docs/ after this runs.
+# publish : docs/index.html
+
+# # Delete everything make all creates, including the website in docs/,
+# # so make all starts from scratch.
+# clean :
+# 	rm -rf data/raw data/processed
+# 	rm -rf results
+# 	rm -rf docs

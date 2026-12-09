@@ -6,6 +6,7 @@ jupyter: python3
 format:
   html:
     embed-resources: true
+  typst: default
 ---
 
 # Imports
@@ -89,7 +90,7 @@ High BMI is strongly associated with diabetes (Rafiq and Jeppesen 2018). Based o
 
 The figure and the summary table below are made by `scripts/03_eda.py` from the training data only, so the test set stays unseen.
 
-![BMI distribution by diabetes status in the training data.](../results/figures/bmi_distribution.png){#fig-bmi-distribution width=80%}
+![BMI distribution by diabetes status in the training data.](../results/figures/bmi_distribution.png){#fig-bmi-distribution width=80% fig-alt="Overlapping density curves of BMI for respondents with and without diabetes or prediabetes; the curve for diabetes or prediabetes is shifted toward higher BMI values."}
 
 @fig-bmi-distribution shows that the BMI distribution for respondents with diabetes or prediabetes is shifted toward higher values compared with those without diabetes, and @tbl-bmi-summary shows that their mean and median BMI are also higher. This supports our choice of BMI as a predictor of diabetes status.
 

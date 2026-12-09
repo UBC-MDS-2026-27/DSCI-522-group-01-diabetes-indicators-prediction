@@ -1,14 +1,21 @@
 ---
 title: "Diabetes BMI Indicator Prediction"
 author: "Alejandro Gutierrez, Barry Siu, Michael Chan, Migs Dimayacyac"
-date: "November 21, 2026"
+date: today
 jupyter: python3
 format:
   html:
+    toc: true
+    toc-depth: 3
     embed-resources: true
+  typst:
+    toc: true
+    toc-depth: 3
+bibliography: references.bib
+execute:                       
+  echo: false
 ---
 
-# Imports
 
 ```{python}
 #| message: false
@@ -45,23 +52,23 @@ summary_f1_text = Markdown(f"{logistic['F1 score']:.3f}")
 summary_auc_text = Markdown(f"{logistic['ROC AUC']:.3f}")
 ```
 
-In this project, we asked whether body mass index (BMI) alone can predict whether a U.S. adult has diabetes or prediabetes. We used the Centers for Disease Control and Prevention (CDC) Diabetes Health Indicators data set, which contains `{python} n_total_text` responses to the 2015 Behavioral Risk Factor Surveillance System (BRFSS) survey, and trained a class-balanced logistic regression model with BMI as its only predictor. On the test set, the model identified `{python} n_found_text` of the `{python} n_diabetes_test_text` respondents with diabetes or prediabetes, a recall of `{python} summary_recall_text`, whereas a baseline that always predicts "no diabetes" identified none. However, only `{python} summary_precision_text` of the respondents the model flagged actually had diabetes or prediabetes, giving an F1 score of `{python} summary_f1_text`, and its ROC AUC of `{python} summary_auc_text` shows that it ranks respondents only moderately better than chance (0.5). These results show that higher BMI is associated with diabetes, which supports its role as a risk factor, but that BMI on its own cannot reliably separate people with and without diabetes, so a BMI-only model is not suitable for screening or diagnosis. Its main limitations are that BMI was self-reported, that prediabetes and diabetes were grouped together, and that the data describe U.S. adults rather than Canadians. Adding other known risk factors and validating the model on Canadian data are natural next steps.
+In this project, we asked whether body mass index (BMI) alone can predict whether a U.S. adult has diabetes or prediabetes. We used the Centers for Disease Control and Prevention [@cdc2017diabetesindicators] Diabetes Health Indicators data set, which contains `{python} n_total_text` responses to the 2015 Behavioral Risk Factor Surveillance System [@cdc2015brfss] survey, and trained a class-balanced logistic regression model with BMI as its only predictor. On the test set, the model identified `{python} n_found_text` of the `{python} n_diabetes_test_text` respondents with diabetes or prediabetes, a recall of `{python} summary_recall_text`, whereas a baseline that always predicts "no diabetes" identified none. However, only `{python} summary_precision_text` of the respondents the model flagged actually had diabetes or prediabetes, giving an F1 score of `{python} summary_f1_text`, and its ROC AUC of `{python} summary_auc_text` shows that it ranks respondents only moderately better than chance (0.5). These results show that higher BMI is associated with diabetes, which supports its role as a risk factor, but that BMI on its own cannot reliably separate people with and without diabetes, so a BMI-only model is not suitable for screening or diagnosis. Its main limitations are that BMI was self-reported, that prediabetes and diabetes were grouped together, and that the data describe U.S. adults rather than Canadians. Adding other known risk factors and validating the model on Canadian data are natural next steps.
 
 # Introduction
 
-Diabetes mellitus (commonly referred to as diabetes) is a metabolic disorder in which there is a lack of insulin secretion, the development of insulin resistance, or a combination of both. Without enough insulin, or without a normal response to it, the body cannot regulate blood glucose levels properly, leading to a condition known as hyperglycemia. Short-term symptoms of hyperglycemia include dehydration, fatigue or weakness, and blurred vision. Hyperglycemia is also dangerous long term, as its effects include kidney damage, heart disease, and poor wound healing, which leads to a much higher risk of infection. Diabetes can be classified as type 1 or type 2. Type 1 diabetes results from little or no insulin production, whereas type 2 diabetes results from the body becoming resistant to insulin, so that the pancreas cannot produce enough insulin to compensate. Depending on the type of diabetes, a patient may require prescribed insulin and regular blood glucose monitoring (Antar et al. 2023).
+Diabetes mellitus (commonly referred to as diabetes) is a metabolic disorder in which there is a lack of insulin secretion, the development of insulin resistance, or a combination of both. Without enough insulin, or without a normal response to it, the body cannot regulate blood glucose levels properly, leading to a condition known as hyperglycemia. Short-term symptoms of hyperglycemia include dehydration, fatigue or weakness, and blurred vision. Hyperglycemia is also dangerous long term, as its effects include kidney damage, heart disease, and poor wound healing, which leads to a much higher risk of infection. Diabetes can be classified as type 1 or type 2. Type 1 diabetes results from little or no insulin production, whereas type 2 diabetes results from the body becoming resistant to insulin, so that the pancreas cannot produce enough insulin to compensate. Depending on the type of diabetes, a patient may require prescribed insulin and regular blood glucose monitoring [@antar2023diabetes].
 
-Diabetes has a large impact on the health of Canadians. In 2023–2024, the Public Health Agency of Canada found that 3.9 million Canadians live with diagnosed diabetes (Public Health Agency of Canada 2025). Diabetes is the seventh leading cause of death in Canada, with 6,874 diabetes-related deaths in 2024 alone (Statistics Canada n.d.b). Diabetes also places a significant financial burden on Canada: in 2024, it cost the Canadian health care system $18.25 billion (Diabetes Canada n.d.).
+Diabetes has a large impact on the health of Canadians. In 2023–2024, the Public Health Agency of Canada found that 3.9 million Canadians live with diagnosed diabetes [@phac2025interactive]. Diabetes is the seventh leading cause of death in Canada, with 6,874 diabetes-related deaths in 2024 alone [@statisticscanadanodateb]. Diabetes also places a significant financial burden on Canada: in 2024, it cost the Canadian health care system $18.25 billion [@diabetescanadanodate].
 
-From a public health perspective, it is important to understand the impact of diabetes on Canadians, as this can support more equitable allocation of health resources and better preventive education. Statistics Canada reports that diabetes is more common in Newfoundland and Labrador (11.1%) and Nova Scotia (10.5%) than in British Columbia (6.8%), and much more common among Canadians with a disability (16.6%) than among those without (6.9%) (Statistics Canada n.d.a). Overweight and obesity are both risk factors for diabetes (Statistics Canada n.d.a), and BMI is one method of classifying body weight in relation to health risk. Understanding how risk factors affect diabetes prevalence can help educate the public on developing healthy habits that reduce the risk of diabetes. Understanding regional variations in diabetes prevalence and their effects on Canadians is also important for providing equitable health care and informing public health decisions.
+From a public health perspective, it is important to understand the impact of diabetes on Canadians, as this can support more equitable allocation of health resources and better preventive education. Statistics Canada reports that diabetes is more common in Newfoundland and Labrador (11.1%) and Nova Scotia (10.5%) than in British Columbia (6.8%), and much more common among Canadians with a disability (16.6%) than among those without (6.9%) [@statisticscanadanodatea]. Overweight and obesity are both risk factors for diabetes [@statisticscanadanodatea], and BMI is one method of classifying body weight in relation to health risk. Understanding how risk factors affect diabetes prevalence can help educate the public on developing healthy habits that reduce the risk of diabetes. Understanding regional variations in diabetes prevalence and their effects on Canadians is also important for providing equitable health care and informing public health decisions.
 
-Our analysis investigates how well BMI predicts diabetes status in U.S. adults, with relevance to Canadian public health. Previous research has found that, when BMI values are correctly reported, they provide a good measure of obesity prevalence (Connor Gorber et al. 2008). If BMI can predict diabetes status, this would support obesity as a key risk factor and BMI as a measure of that risk. Our model provides insight into the risks associated with diabetes and a better understanding of the strength of those risks. A model describing the association between BMI and diabetes status can help inform health decisions and policy regarding diabetes.
+Our analysis investigates how well BMI predicts diabetes status in U.S. adults, with relevance to Canadian public health. Previous research has found that, when BMI values are correctly reported, they provide a good measure of obesity prevalence [@connorgorber2008feasibility]. If BMI can predict diabetes status, this would support obesity as a key risk factor and BMI as a measure of that risk. Our model provides insight into the risks associated with diabetes and a better understanding of the strength of those risks. A model describing the association between BMI and diabetes status can help inform health decisions and policy regarding diabetes.
 
 # Methods
 
 ## Data
 
-The data set used in this project is the CDC Diabetes Health Indicators data set, which contains health care statistics and lifestyle survey responses from U.S. adults along with their diabetes status. The data were originally collected by the CDC through the BRFSS, an annual health-related telephone survey (Centers for Disease Control and Prevention 2015). The version we use is a cleaned subset of the 2015 BRFSS survey prepared by Alex Teboul (Teboul 2021). It was sourced from the University of California, Irvine (UCI) Machine Learning Repository ("CDC Diabetes Health Indicators" 2017) and can be found [here](https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators).
+The data set used in this project is the CDC Diabetes Health Indicators data set, which contains health care statistics and lifestyle survey responses from U.S. adults along with their diabetes status. The data were originally collected by the CDC through the BRFSS, an annual health-related telephone survey [@cdc2015brfss]. The version we use is a cleaned subset of the 2015 BRFSS survey prepared by Alex Teboul [@teboul2021dataset]. It was sourced from the University of California, Irvine (UCI) Machine Learning Repository [@cdc2017diabetesindicators] and can be found [here](https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators).
 
 Each row in the data set represents one survey respondent, giving 253,680 rows and 21 features with no missing values. The target variable, diabetes status, indicates whether the respondent has no diabetes (0) or has prediabetes or diabetes (1). The features include chronic health conditions (e.g., high blood pressure, high cholesterol, heart disease), lifestyle factors (e.g., BMI, smoking, physical activity, fruit and vegetable consumption), health care access, self-rated physical and mental health, and demographic information (sex, age group, education, and income).
 
@@ -71,7 +78,7 @@ The data are downloaded by `scripts/01_download_data.py`, which retrieves the "C
 
 ## Splitting our data into training and test sets
 
-Before splitting, `scripts/02_clean_validate_split.py` checks the raw data with the pandera package. It checks the file format, the column names and types, missing values, empty and duplicate rows, value ranges, category levels, the distribution of the target, and correlations among the features and between the features and the target. The correlation checks use only the training data, so the test set does not influence them. If any check fails, the script stops before saving the training and test sets.
+Before splitting, `scripts/02_clean_validate_split.py` checks the raw data with the pandera package. It checks the file format, the column names and types, missing values, empty and duplicate rows, value ranges, category levels, the distribution of the target, and correlations among the features and between the features and the target. The correlation checks use only the training data, so the test set does not influence them. If any check fails, the script stops before saving the training and test sets. However duplicate rows only trigger a warning and are kept, this is because the survey has no respondent IDs, so identical answers can come from different people. 
 
 The same script then splits the data into a training set (80%) and a test set (20%). Because most respondents do not have diabetes, we used a stratified split so that both sets have the same proportion of diabetic and non-diabetic respondents. The training and test sets were saved to `data/processed/`, and the test set was set aside until the final evaluation so that it would not influence model building.
 
@@ -79,13 +86,13 @@ We selected BMI as our only predictor and diabetes status as our target variable
 
 ## Applicability of U.S. data to the Canadian context
 
-Although the data set describes U.S. adults, we chose it because it is large, publicly available, and contains individual-level information on many well-established diabetes risk factors, which makes it well suited to building a classification model. These findings are also relevant to Canadian public health. Canada and the United States share similar risk factors for type 2 diabetes: many of the variables in our data set, including age, BMI, physical activity, fruit and vegetable consumption, and high blood pressure, are the same factors used in the Canadian Diabetes Risk Questionnaire (CANRISK) developed by the Public Health Agency of Canada (Robinson, Agarwal, and Nerenberg 2011). Diabetes is also a major public health concern in Canada, where 9.4% of people were living with diagnosed diabetes in 2020–2021 (Public Health Agency of Canada 2023). The two countries differ mainly in how common these risk factors are rather than in which factors matter, with Americans more likely than Canadians to report diabetes and high blood pressure (Lasser, Himmelstein, and Woolhandler 2006). As a result, the relationships our model learns are likely to apply in a Canadian setting, although the model would need to be validated on Canadian data, such as the Canadian Community Health Survey, before being used in practice.
+Although the data set describes U.S. adults, we chose it because it is large, publicly available, and contains individual-level information on many well-established diabetes risk factors, which makes it well suited to building a classification model. These findings are also relevant to Canadian public health. Canada and the United States share similar risk factors for type 2 diabetes: many of the variables in our data set, including age, BMI, physical activity, fruit and vegetable consumption, and high blood pressure, are the same factors used in the Canadian Diabetes Risk Questionnaire (CANRISK) developed by the Public Health Agency of Canada [@robinson2011validating]. Diabetes is also a major public health concern in Canada, where 9.4% of people were living with diagnosed diabetes in 2020–2021 [@phac2023snapshot]. The two countries differ mainly in how common these risk factors are rather than in which factors matter, with Americans more likely than Canadians to report diabetes and high blood pressure [@lasser2006access]. As a result, the relationships our model learns are likely to apply in a Canadian setting, although the model would need to be validated on Canadian data, such as the Canadian Community Health Survey, before being used in practice.
 
 (Note: Claude AI helped generate this rationale for applying this data set in a Canadian context)
 
 ## Body mass index as a predictor of diabetes
 
-High BMI is strongly associated with diabetes (Rafiq and Jeppesen 2018). Based on this, we first compared the distribution of BMI between respondents with diabetes or prediabetes and those without (@fig-bmi-distribution).
+High BMI is strongly associated with diabetes [@rafiq2018bodymass]. Based on this, we first compared the distribution of BMI between respondents with diabetes or prediabetes and those without (@fig-bmi-distribution).
 
 The figure and the summary table below are made by `scripts/03_eda.py` from the training data only, so the test set stays unseen.
 
@@ -168,23 +175,23 @@ Overall, our results suggest that BMI has some predictive value for diabetes sta
 
 ## Diabetes diagnostic testing
 
-Outperforming the dummy classifier only shows that our model learned something from BMI. It does not tell us whether the model is good enough to be useful. To judge that, we compare it with a more meaningful benchmark: the tests clinicians actually use to diagnose diabetes. Diabetes can be diagnosed using several criteria: a glycated hemoglobin (HbA1c) level of 6.5% or higher; a fasting plasma glucose (FPG) level of 126 mg/dL or higher; a 2-hour plasma glucose (2-h PG) level of 200 mg/dL or higher during a 75 g oral glucose tolerance test (OGTT); or classic symptoms of hyperglycemia, such as polyuria (frequent urination), polydipsia (excessive thirst), and unexplained weight loss, together with a random plasma glucose level of 200 mg/dL or higher (American Diabetes Association Professional Practice Committee for Diabetes 2026). In the absence of clear hyperglycemia, a diagnosis requires two abnormal results, either from the same test repeated or from two different tests, such as HbA1c and FPG.
+Outperforming the dummy classifier only shows that our model learned something from BMI. It does not tell us whether the model is good enough to be useful. To judge that, we compare it with a more meaningful benchmark: the tests clinicians actually use to diagnose diabetes. Diabetes can be diagnosed using several criteria: a glycated hemoglobin (HbA1c) level of 6.5% or higher; a fasting plasma glucose (FPG) level of 126 mg/dL or higher; a 2-hour plasma glucose (2-h PG) level of 200 mg/dL or higher during a 75 g oral glucose tolerance test (OGTT); or classic symptoms of hyperglycemia, such as polyuria (frequent urination), polydipsia (excessive thirst), and unexplained weight loss, together with a random plasma glucose level of 200 mg/dL or higher [@ada2026diagnosis]. In the absence of clear hyperglycemia, a diagnosis requires two abnormal results, either from the same test repeated or from two different tests, such as HbA1c and FPG.
 
 ## Comparison of our model with diagnostic-feature models
 
-These diagnostic criteria highlight the importance of measuring blood glucose when diagnosing diabetes. Although BMI captures an important risk factor for diabetes, individuals with similar BMI values can differ substantially in glucose regulation, which helps explain our model's poor performance. Models that use diagnostic test results as features, rather than BMI, achieve higher ROC AUC scores. For example, one logistic regression model predicting dysglycemia (abnormal blood glucose levels, including prediabetes and diabetes) among participants who met the criteria for both HbA1c and FPG had an ROC AUC of 0.735 and an overall accuracy of 98.5% (Chadha et al. 2020). This is higher than our model's ROC AUC of `{python} auc_text`, indicating that our model does not predict diabetes as well as models based on diagnostic tests.
+These diagnostic criteria highlight the importance of measuring blood glucose when diagnosing diabetes. Although BMI captures an important risk factor for diabetes, individuals with similar BMI values can differ substantially in glucose regulation, which helps explain our model's poor performance. Models that use diagnostic test results as features, rather than BMI, achieve higher ROC AUC scores. For example, one logistic regression model predicting dysglycemia (abnormal blood glucose levels, including prediabetes and diabetes) among participants who met the criteria for both HbA1c and FPG had an ROC AUC of 0.735 and an overall accuracy of 98.5% [@chadha2020reproducibility]. This is higher than our model's ROC AUC of `{python} auc_text`, indicating that our model does not predict diabetes as well as models based on diagnostic tests.
 
 ## Consequences of ineffective predictive models
 
-In addition to its low ROC AUC, our BMI-only model produced many false negatives and false positives. A false negative would classify a person with diabetes as not having diabetes, which could delay their treatment or mean they are not treated at all. This can have severe consequences, because the risk of complications, including stroke, myocardial infarction (heart attack), heart failure, end-stage kidney disease, and death, increases with the duration of diabetes (Morton et al. 2022). A false positive would classify a person without diabetes as having diabetes, which could have financial as well as health consequences. In the U.S., people diagnosed with diabetes have medical expenditures roughly 2.6 times higher than those without diabetes (Parker et al. 2024). Therefore, a false positive diagnosis could lead to unnecessary health care costs for patients, inappropriate use of medication and its side effects, and misallocation of hospital resources. These consequences show that using our model in practice could cause serious harm unless its precision and recall were substantially improved.
+In addition to its low ROC AUC, our BMI-only model produced many false negatives and false positives. A false negative would classify a person with diabetes as not having diabetes, which could delay their treatment or mean they are not treated at all. This can have severe consequences, because the risk of complications, including stroke, myocardial infarction (heart attack), heart failure, end-stage kidney disease, and death, increases with the duration of diabetes [@morton2022association]. A false positive would classify a person without diabetes as having diabetes, which could have financial as well as health consequences. In the U.S., people diagnosed with diabetes have medical expenditures roughly 2.6 times higher than those without diabetes [@parker2024economic]. Therefore, a false positive diagnosis could lead to unnecessary health care costs for patients, inappropriate use of medication and its side effects, and misallocation of hospital resources. These consequences show that using our model in practice could cause serious harm unless its precision and recall were substantially improved.
 
 ## Our model does not account for other features associated with diabetes
 
-Our model uses BMI as its only feature to predict diabetes status. As a result, it leaves out many other factors associated with diabetes, including hypertension (high blood pressure), dyslipidemia (abnormal blood cholesterol or fat levels), smoking, sleep, family history, and ethnicity (Ismail, Materwala, and Al Kaabi 2021). By relying on BMI alone, our model ignores that diabetes is a multifactorial disease, arising from the combined effects of many genetic, lifestyle, and environmental factors rather than body weight alone.
+Our model uses BMI as its only feature to predict diabetes status. As a result, it leaves out many other factors associated with diabetes, including hypertension (high blood pressure), dyslipidemia (abnormal blood cholesterol or fat levels), smoking, sleep, family history, and ethnicity [@ismail2021association]. By relying on BMI alone, our model ignores that diabetes is a multifactorial disease, arising from the combined effects of many genetic, lifestyle, and environmental factors rather than body weight alone.
 
 ## Potentially improving our predictive model
 
-Adding other features associated with diabetes (Ismail, Materwala, and Al Kaabi 2021), such as high blood pressure, high cholesterol, and smoking status, could improve our model's ability to predict diabetes.
+Adding other features associated with diabetes [@ismail2021association], such as high blood pressure, high cholesterol, and smoking status, could improve our model's ability to predict diabetes.
 
 We only explored logistic regression to predict diabetes status from a single feature, BMI. Trying other models and tuning their hyperparameters could make our predictions more accurate and robust.
 
@@ -193,40 +200,3 @@ Finally, our data set describes U.S. adults, so our results may not fully reflec
 
 # References
 
-American Diabetes Association Professional Practice Committee for Diabetes. 2026. "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes—2026." *Diabetes Care* 49 (Supplement 1): S27–S49. https://doi.org/10.2337/dc26-S002.
-
-Antar, S. A., N. A. Ashour, M. Sharaky, M. Khattab, N. A. Ashour, R. T. Zaid, E. J. Roh, A. Elkamhawy, and A. A. Al-Karmalawy. 2023. "Diabetes Mellitus: Classification, Mediators, and Complications; A Gate to Identify Potential Targets for the Development of New Effective Treatments." *Biomedicine & Pharmacotherapy* 168: 115734. https://doi.org/10.1016/j.biopha.2023.115734.
-
-"CDC Diabetes Health Indicators." 2017. UCI Machine Learning Repository. https://doi.org/10.24432/C53919.
-
-Centers for Disease Control and Prevention. 2015. "Behavioral Risk Factor Surveillance System Survey Data, 2015." U.S. Department of Health and Human Services, Centers for Disease Control and Prevention. https://www.cdc.gov/brfss/annual_data/annual_2015.html.
-
-Chadha, C., A. G. Pittas, C. W. Lary, W. C. Knowler, R. Chatterjee, L. S. Phillips, V. R. Aroda, et al. 2020. "Reproducibility of a Prediabetes Classification in a Contemporary Population." *Metabolism Open* 6: 100031. https://doi.org/10.1016/j.metop.2020.100031.
-
-Connor Gorber, S., M. Shields, M. S. Tremblay, and I. McDowell. 2008. "The Feasibility of Establishing Correction Factors to Adjust Self-Reported Estimates of Obesity." *Health Reports* 19 (3): 71–82.
-
-Diabetes Canada. n.d. "Diabetes in Canada." Diabetes Canada. https://www.diabetes.ca/what-is-diabetes/diabetes-in-canada.
-
-Ismail, Leila, Huned Materwala, and Juma Al Kaabi. 2021. "Association of Risk Factors with Type 2 Diabetes: A Systematic Review." *Computational and Structural Biotechnology Journal* 19: 1759–1785. https://doi.org/10.1016/j.csbj.2021.03.003.
-
-Lasser, Karen E., David U. Himmelstein, and Steffie Woolhandler. 2006. "Access to Care, Health Status, and Health Disparities in the United States and Canada: Results of a Cross-National Population-Based Survey." *American Journal of Public Health* 96 (7): 1300–1307. https://doi.org/10.2105/AJPH.2004.059402.
-
-Morton, Jedidiah I., Peter A. Lazzarini, Kevan R. Polkinghorne, Bendix Carstensen, Dianna J. Magliano, and Jonathan E. Shaw. 2022. "The Association of Attained Age, Age at Diagnosis, and Duration of Type 2 Diabetes with the Long-Term Risk for Major Diabetes-Related Complications." *Diabetes Research and Clinical Practice* 190: 110022. https://doi.org/10.1016/j.diabres.2022.110022.
-
-Parker, Emily D., Janice Lin, Troy Mahoney, Nwanneamaka Ume, Grace Yang, Robert A. Gabbay, Nuha A. ElSayed, and Raveendhara R. Bannuru. 2024. "Economic Costs of Diabetes in the U.S. in 2022." *Diabetes Care* 47 (1): 26–43. https://doi.org/10.2337/dci23-0085.
-
-Public Health Agency of Canada. 2023. "Snapshot of Diabetes in Canada, 2023." Government of Canada. https://www.canada.ca/en/public-health/services/publications/diseases-conditions/snapshot-diabetes-canada-2023.html.
-
-Public Health Agency of Canada. 2025. "Diabetes in Canada: An Interactive Report on Key Statistics: Overview." Government of Canada. https://health-infobase.canada.ca/diabetes/.
-
-Rafiq, Shamaila, and Per Bendix Jeppesen. 2018. "Body Mass Index, Vitamin D, and Type 2 Diabetes: A Systematic Review and Meta-Analysis." *Nutrients* 10 (9): 1182. https://doi.org/10.3390/nu10091182.
-
-Robinson, Chris A., Gina Agarwal, and Kara Nerenberg. 2011. "Validating the CANRISK Prognostic Model for Assessing Diabetes Risk in Canada's Multi-Ethnic Population." *Chronic Diseases and Injuries in Canada* 32 (1): 19–31.
-
-Statistics Canada. n.d.a. "Health of Canadians: Health Outcomes." Statistics Canada. https://www150.statcan.gc.ca/n1/pub/82-570-x/2024001/section2-eng.htm.
-
-Statistics Canada. n.d.b. "Table 13-10-0394-01: Leading Causes of Death, Total Population, by Age Group." Statistics Canada. https://doi.org/10.25318/1310039401-eng.
-
-Teboul, Alex. 2021. "Diabetes Health Indicators Dataset." Kaggle. https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset.
-
-UC Irvine Machine Learning Repository. 2023. "ucimlrepo: Package to Import Datasets from the UC Irvine Machine Learning Repository." Python package version 0.0.7. https://github.com/uci-ml-repo/ucimlrepo.

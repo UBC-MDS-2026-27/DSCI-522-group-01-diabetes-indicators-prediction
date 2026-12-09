@@ -1,0 +1,22 @@
+---
+title: "About"
+format: html
+---
+
+This project was created by four students in the Master of Data Science program at the University of British Columbia, as part of DSCI 522: Data Science Workflows.
+
+## [Alejandro Gutierrez](https://github.com/agutzz)
+
+<Alejandro: a few sentences in your own words, such as your background and what interests you in data science.>
+
+## [Barry Siu](https://github.com/barrysiu-connect)
+
+<Barry: a few sentences in your own words.>
+
+## [Michael Chan](https://github.com/michaelchan0491)
+
+I spent ten years as a research scientist at the Public Health Agency of Canada's National Microbiology Laboratory, studying high-consequence viruses such as Ebola, and my background is in biochemistry and immunology. I joined the Master of Data Science program to bring data science into biotechnology, and I am especially interested in how reproducible analysis can make laboratory and public health research easier to trust and build on.
+
+## [Migs Dimayacyac](https://github.com/dimayac3)
+
+<Migs: a few sentences in your own words.>

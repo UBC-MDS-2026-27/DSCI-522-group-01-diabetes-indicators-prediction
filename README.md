@@ -4,24 +4,9 @@
 
 ## About
 
-# Summary
+### Summary
 
-```{python}
-#| echo: false
-# values for the summary, read from the tables the scripts saved
-logistic = test_scores.loc["Logistic regression"]
-diabetes = "Diabetes or prediabetes"
-n_test = int(confusion_matrix.to_numpy().sum())
-n_total_text = Markdown(f"{int(bmi_summary['Count'].sum()) + n_test:,}")
-n_diabetes_test_text = Markdown(f"{int(confusion_matrix.loc[diabetes].sum()):,}")
-n_found_text = Markdown(f"{int(confusion_matrix.loc[diabetes, diabetes]):,}")
-summary_recall_text = Markdown(f"{logistic['Recall']:.1%}")
-summary_precision_text = Markdown(f"{logistic['Precision']:.1%}")
-summary_f1_text = Markdown(f"{logistic['F1 score']:.3f}")
-summary_auc_text = Markdown(f"{logistic['ROC AUC']:.3f}")
-```
-
-In this project, we asked whether body mass index (BMI) alone can predict whether a U.S. adult has diabetes or prediabetes. We used the Centers for Disease Control and Prevention (CDC) Diabetes Health Indicators data set, which contains `{python} n_total_text` responses to the 2015 Behavioral Risk Factor Surveillance System (BRFSS) survey, and trained a class-balanced logistic regression model with BMI as its only predictor. On the test set, the model identified `{python} n_found_text` of the `{python} n_diabetes_test_text` respondents with diabetes or prediabetes, a recall of `{python} summary_recall_text`, whereas a baseline that always predicts "no diabetes" identified none. However, only `{python} summary_precision_text` of the respondents the model flagged actually had diabetes or prediabetes, giving an F1 score of `{python} summary_f1_text`, and its ROC AUC of `{python} summary_auc_text` shows that it ranks respondents only moderately better than chance (0.5). These results show that higher BMI is associated with diabetes, which supports its role as a risk factor, but that BMI on its own cannot reliably separate people with and without diabetes, so a BMI-only model is not suitable for screening or diagnosis. Its main limitations are that BMI was self-reported, that prediabetes and diabetes were grouped together, and that the data describe U.S. adults rather than Canadians. Adding other known risk factors and validating the model on Canadian data are natural next steps.
+In this project, we asked whether body mass index (BMI) alone can predict whether a U.S. adult has diabetes or prediabetes. We used the Centers for Disease Control and Prevention (CDC) Diabetes Health Indicators data set, which contains 253,680 responses to the 2015 Behavioral Risk Factor Surveillance System (BRFSS) survey, and trained a class-balanced logistic regression model with BMI as its only predictor. On the test set, the model identified 4,156 of the 7,069 respondents with diabetes or prediabetes, a recall of 58.8%, whereas a baseline that always predicts "no diabetes" identified none. However, only 23.5% of the respondents the model flagged actually had diabetes or prediabetes, giving an F1 score of 0.336, and its ROC AUC of 0.692 shows that it ranks respondents only moderately better than chance (0.5). These results show that higher BMI is associated with diabetes, which supports its role as a risk factor, but that BMI on its own cannot reliably separate people with and without diabetes, so a BMI-only model is not suitable for screening or diagnosis. Its main limitations are that BMI was self-reported, that prediabetes and diabetes were grouped together, and that the data describe U.S. adults rather than Canadians. Adding other known risk factors and validating the model on Canadian data are natural next steps.
 
 ### Data
 
@@ -33,7 +18,7 @@ Each row in the data set represents one survey respondent, giving 253,680 rows a
 
 ## Report
 
-The final report is published on GitHub Pages at <https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/>.
+The project website is at <https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/>. The final report is available as a [web page](https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/reports/diabetes-indicators-prediction.html) and as a [PDF](https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/reports/diabetes-indicators-prediction.pdf).
 
 ## Usage 
 
@@ -74,11 +59,11 @@ The whole analysis runs with one command, using the `Makefile` in the root of th
 docker compose run --rm analysis-env make all
 ```
 
-This command downloads the raw data from the UCI Machine Learning Repository (so you need an internet connection), validates the data and splits them into training and test sets, makes the exploratory figure and table, fits and evaluates the models, renders the report, and publishes it to `docs/index.html`. The data are saved in `data/`, and the figures, tables and models are saved in `results/`. Because of `--rm`, the container is removed by itself when the command finishes, so there is nothing to stop afterwards.
+This command downloads the raw data from the UCI Machine Learning Repository (so you need an internet connection), validates the data and splits them into training and test sets, makes the exploratory figure and table, fits and evaluates the models, and builds the project website in `docs/`: the homepage (this README), the report as a web page and a PDF, and an about page. The data are saved in `data/`, and the figures, tables and models are saved in `results/`. Because of `--rm`, the container is removed by itself when the command finishes, so there is nothing to stop afterwards.
 
 While it runs, the data validation step prints a warning that contains "Duplicate responses found". This warning is expected: about 9.5% of the survey responses are identical to another response, but the data set has no respondent IDs, so identical rows can come from different people, and we keep all of them on purpose. Any other failed validation check stops the analysis with an error that names the check.
 
-Make only reruns a step when its input files or its script have changed. If you run `make all` a second time without changing anything, it does nothing. To see the result, open `docs/index.html` in a web browser.
+Make only reruns a step when its input files or its script have changed. If you run `make all` a second time without changing anything, it does nothing. To see the result, open `docs/index.html` in a web browser. The website is published on GitHub Pages from `docs/`, so commit and push `docs/` after running `make all`.
 
 ### 4. Start again from scratch
 
@@ -88,7 +73,7 @@ To delete everything that `make all` created, so that the next `make all` rebuil
 docker compose run --rm analysis-env make clean
 ```
 
-This removes the downloaded and processed data, the figures, tables and models in `results/`, and the rendered report. It keeps `docs/`, because GitHub Pages publishes our report from that folder.
+This removes the downloaded and processed data, the figures, tables and models in `results/`, and the website in `docs/`. The next `make all` rebuilds all of them, including the website.
 
 ### 5. Run the tests
 
@@ -104,12 +89,12 @@ If you see an error such as "Cannot connect to the Docker daemon", Docker Deskto
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) if you would like to change the analysis, add a package, or update our published report.
+See [`CONTRIBUTING.md`](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/blob/main/CONTRIBUTING.md) if you would like to change the analysis, add a package, or update our published report.
 
 ## Dependencies
 
 - [Docker](https://www.docker.com/)
-- The image is built from the [`Dockerfile`](Dockerfile) within this repository. It will install Quarto, uv, and Python with packages listed in [`pyproject.toml`](pyproject.toml)(exact versions are locked in [`uv.lock`](uv.lock)).
+- The image is built from the [`Dockerfile`](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/blob/main/Dockerfile) within this repository. It will install Quarto, uv, and Python with packages listed in [`pyproject.toml`](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/blob/main/pyproject.toml) (exact versions are locked in [`uv.lock`](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/blob/main/uv.lock)).
 
 
 ## AI use statement

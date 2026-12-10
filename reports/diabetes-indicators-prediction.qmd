@@ -3,6 +3,8 @@ title: "Diabetes BMI Indicator Prediction"
 author: "Alejandro Gutierrez, Barry Siu, Michael Chan, Migs Dimayacyac"
 date: today
 jupyter: python3
+execute:
+  echo: false
 format:
   html:
     toc: true
@@ -12,8 +14,6 @@ format:
     toc: true
     toc-depth: 3
 bibliography: references.bib
-execute:                       
-  echo: false
 ---
 
 

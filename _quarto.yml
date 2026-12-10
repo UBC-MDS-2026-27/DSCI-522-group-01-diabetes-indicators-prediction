@@ -1,3 +1,22 @@
 project:
+  type: website
+  output-dir: docs
   render:
+    - index.qmd
+    - about.qmd
     - reports/diabetes-indicators-prediction.qmd
+
+website:
+  title: "Diabetes Indicator Prediction"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: reports/diabetes-indicators-prediction.qmd
+        text: Report
+      - href: about.qmd
+        text: About
+    right:
+      - icon: github
+        href: https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction
+        aria-label: GitHub repository

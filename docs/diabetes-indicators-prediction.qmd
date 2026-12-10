@@ -3,13 +3,13 @@ title: "Diabetes BMI Indicator Prediction"
 author: "Alejandro Gutierrez, Barry Siu, Michael Chan, Migs Dimayacyac"
 date: "November 21, 2026"
 jupyter: python3
+execute:
+  echo: false
 format:
   html:
     embed-resources: true
-    output-file: index.html
+  typst: default
 ---
-
-# Imports
 
 ```{python}
 #| message: false
@@ -32,7 +32,6 @@ confusion_matrix.columns.name = "Predicted diabetes status"
 # Summary
 
 ```{python}
-#| echo: false
 # values for the summary, read from the tables the scripts saved
 logistic = test_scores.loc["Logistic regression"]
 diabetes = "Diabetes or prediabetes"

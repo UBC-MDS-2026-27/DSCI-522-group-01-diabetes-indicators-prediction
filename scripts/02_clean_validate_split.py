@@ -1,21 +1,17 @@
 """
 Validate, clean and split the diabetes health indicators dataset.
- 
-This script reads the raw data saved by 01_download_data.py and checks it with
-pandera before using it: the file format, column names and types, missing
-values, empty and duplicate rows, BMI values, target categories and the share
-of each diabetes class. It then keeps BMI and Diabetes_binary, makes a
-stratified 80/20 train/test split, checks correlations on the training split
-only, and saves both sets.
- 
-A failed check stops the script before anything is saved, except the
-duplicates check, which only warns: the survey has no respondent IDs, so
-identical rows can be different people and all rows are kept.
- 
+
+Read the raw CSV saved by 01_download_data.py and validate it with Pandera.
+Keep BMI and Diabetes_binary, make a stratified 80/20 train/test split,
+check correlations on the training split, and save both sets.
+
+Duplicate responses trigger a warning. All rows are kept because the
+survey data has no participant IDs.
+
 Examples
 --------
 Run from the root of the repository, in the container:
- 
+
     docker compose run --rm analysis-env \
         uv run python scripts/02_clean_validate_split.py \
         --raw-data data/raw \
@@ -23,12 +19,16 @@ Run from the root of the repository, in the container:
         --seed 522
 """
 
+import os
+import sys
 from pathlib import Path
 
 import click
-import pandas as pd
 import pandera.pandas as pa
 from sklearn.model_selection import train_test_split
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.read_raw_csv import read_raw_csv
 
 FEATURES = ["BMI"]
 TARGET = "Diabetes_binary"
@@ -118,51 +118,16 @@ def validate_training_correlations(train_df):
     help="Random seed for the train/test split.",
 )
 def main(raw_data, data_to, seed):
-    """
-    Clean and split the diabetes dataset into training and test sets.
-
-    Select BMI as the predictor and Diabetes_binary as the target.
-    Perform a stratified 80/20 train/test split.
-
-    Parameters
-    ----------
-    raw_data : str
-        Directory containing the raw diabetes dataset.
-        Default is "data/raw".
-    data_to : str
-        Directory where the training and test datasets are saved.
-        Default is "data/processed".
-    seed : int
-        Random seed for reproducibility. Default is 522.
-
-    Returns
-    -------
-    None
-        Saves train.csv and test.csv to the output directory.
-    """
+    """Validate the diabetes dataset and save a stratified 80/20 train/test split."""
     raw_path = Path(raw_data) / "cdc_diabetes_health_indicators.csv"
-    if raw_path.suffix.lower() != ".csv":
-        raise click.ClickException(f"Expected a .csv file: {raw_path}")
     try:
-        df = pd.read_csv(raw_path, skip_blank_lines=False)
-    except (
-        OSError,
-        UnicodeError,
-        pd.errors.ParserError,
-        pd.errors.EmptyDataError,
-    ) as exc:
-        raise click.ClickException(f"Could not read CSV {raw_path}: {exc}") from exc
-    if not isinstance(df.index, pd.RangeIndex):
-        raise click.ClickException(
-            f"CSV rows contain more fields than the header: {raw_path}"
-        )
+        df = read_raw_csv(raw_path)
+    except ValueError as exc:
+        raise click.ClickException(str(exc)) from exc
 
     RAW_SCHEMA.validate(df)
-
-    # select the predictor and target columns
     df = df[[*FEATURES, TARGET]]
 
-    # split the dataset
     train_df, test_df = train_test_split(
         df,
         test_size=0.2,
@@ -171,15 +136,11 @@ def main(raw_data, data_to, seed):
     )
     validate_training_correlations(train_df)
 
-    # create the output directory
     processed_dir = Path(data_to)
     processed_dir.mkdir(parents=True, exist_ok=True)
-
-    # save the training and test datasets
     train_df.to_csv(processed_dir / "train.csv", index=False)
     test_df.to_csv(processed_dir / "test.csv", index=False)
 
-    # display the dataset dimensions
     click.echo(f"Training set: {train_df.shape}")
     click.echo(f"Test set: {test_df.shape}")
 

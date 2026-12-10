@@ -38,7 +38,6 @@ confusion_matrix.columns.name = "Predicted diabetes status"
 # Summary
 
 ```{python}
-#| echo: false
 # values for the summary, read from the tables the scripts saved
 logistic = test_scores.loc["Logistic regression"]
 diabetes = "Diabetes or prediabetes"
@@ -52,7 +51,7 @@ summary_f1_text = Markdown(f"{logistic['F1 score']:.3f}")
 summary_auc_text = Markdown(f"{logistic['ROC AUC']:.3f}")
 ```
 
-In this project, we asked whether body mass index (BMI) alone can predict whether a U.S. adult has diabetes or prediabetes. We used the Centers for Disease Control and Prevention [@cdc2017diabetesindicators] Diabetes Health Indicators data set, which contains `{python} n_total_text` responses to the 2015 Behavioral Risk Factor Surveillance System [@cdc2015brfss] survey, and trained a class-balanced logistic regression model with BMI as its only predictor. On the test set, the model identified `{python} n_found_text` of the `{python} n_diabetes_test_text` respondents with diabetes or prediabetes, a recall of `{python} summary_recall_text`, whereas a baseline that always predicts "no diabetes" identified none. However, only `{python} summary_precision_text` of the respondents the model flagged actually had diabetes or prediabetes, giving an F1 score of `{python} summary_f1_text`, and its ROC AUC of `{python} summary_auc_text` shows that it ranks respondents only moderately better than chance (0.5). These results show that higher BMI is associated with diabetes, which supports its role as a risk factor, but that BMI on its own cannot reliably separate people with and without diabetes, so a BMI-only model is not suitable for screening or diagnosis. Its main limitations are that BMI was self-reported, that prediabetes and diabetes were grouped together, and that the data describe U.S. adults rather than Canadians. Adding other known risk factors and validating the model on Canadian data are natural next steps.
+In this project, we asked whether body mass index (BMI) alone can predict whether a U.S. adult has diabetes or prediabetes. We used the Centers for Disease Control and Prevention (CDC) Diabetes Health Indicators data set [@cdc2017diabetesindicators], which contains `{python} n_total_text` responses to the 2015 Behavioral Risk Factor Surveillance System (BRFSS) survey [@cdc2015brfss], and trained a class-balanced logistic regression model with BMI as its only predictor. On the test set, the model identified `{python} n_found_text` of the `{python} n_diabetes_test_text` respondents with diabetes or prediabetes, a recall of `{python} summary_recall_text`, whereas a baseline that always predicts "no diabetes" identified none. However, only `{python} summary_precision_text` of the respondents the model flagged actually had diabetes or prediabetes, giving an F1 score of `{python} summary_f1_text`, and its ROC AUC of `{python} summary_auc_text` shows that it ranks respondents only moderately better than chance (0.5). These results show that higher BMI is associated with diabetes, which supports its role as a risk factor, but that BMI on its own cannot reliably separate people with and without diabetes, so a BMI-only model is not suitable for screening or diagnosis. Its main limitations are that BMI was self-reported, that prediabetes and diabetes were grouped together, and that the data describe U.S. adults rather than Canadians. Adding other known risk factors and validating the model on Canadian data are natural next steps.
 
 # Introduction
 
@@ -64,13 +63,15 @@ From a public health perspective, it is important to understand the impact of di
 
 Our analysis investigates how well BMI predicts diabetes status in U.S. adults, with relevance to Canadian public health. Previous research has found that, when BMI values are correctly reported, they provide a good measure of obesity prevalence [@connorgorber2008feasibility]. If BMI can predict diabetes status, this would support obesity as a key risk factor and BMI as a measure of that risk. Our model provides insight into the risks associated with diabetes and a better understanding of the strength of those risks. A model describing the association between BMI and diabetes status can help inform health decisions and policy regarding diabetes.
 
+To answer this question, we used the CDC Diabetes Health Indicators data set, which contains `{python} n_total_text` survey responses from U.S. adults collected through the 2015 Behavioral Risk Factor Surveillance System (BRFSS), an annual health-related telephone survey run by the Centers for Disease Control and Prevention [@cdc2015brfss]. The version we use was cleaned by @teboul2021dataset and is publicly available from the University of California, Irvine (UCI) Machine Learning Repository [@cdc2017diabetesindicators], and its target groups respondents with prediabetes and respondents with diabetes into a single class, which we compare with respondents without diabetes.
+
 # Methods
 
 ## Data
 
 The data set used in this project is the CDC Diabetes Health Indicators data set, which contains health care statistics and lifestyle survey responses from U.S. adults along with their diabetes status. The data were originally collected by the CDC through the BRFSS, an annual health-related telephone survey [@cdc2015brfss]. The version we use is a cleaned subset of the 2015 BRFSS survey prepared by Alex Teboul [@teboul2021dataset]. It was sourced from the University of California, Irvine (UCI) Machine Learning Repository [@cdc2017diabetesindicators] and can be found [here](https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators).
 
-Each row in the data set represents one survey respondent, giving 253,680 rows and 21 features with no missing values. The target variable, diabetes status, indicates whether the respondent has no diabetes (0) or has prediabetes or diabetes (1). The features include chronic health conditions (e.g., high blood pressure, high cholesterol, heart disease), lifestyle factors (e.g., BMI, smoking, physical activity, fruit and vegetable consumption), health care access, self-rated physical and mental health, and demographic information (sex, age group, education, and income).
+Each row in the data set represents one survey respondent, giving `{python} n_total_text` rows and 21 features with no missing values. The target variable, diabetes status, is binary: respondents who reported having prediabetes or diabetes are grouped together in one class (1), and respondents without diabetes form the other class (0). Prediabetes and diabetes are therefore not separate groups in our analysis, so our model predicts whether a respondent has either condition rather than distinguishing between the two. The features include chronic health conditions (e.g., high blood pressure, high cholesterol, heart disease), lifestyle factors (e.g., BMI, smoking, physical activity, fruit and vegetable consumption), health care access, self-rated physical and mental health, and demographic information (sex, age group, education, and income).
 
 (Note: Claude AI helped generate this description of how the data were curated and made publicly available)
 
@@ -199,4 +200,3 @@ Finally, our data set describes U.S. adults, so our results may not fully reflec
 
 
 # References
-

@@ -11,7 +11,7 @@ My name is Alejandro, but I usually go by Alex. I have a bachelor’s degree in 
 
 ## [Barry Siu](https://github.com/barrysiu-connect)
 
-<Barry: a few sentences in your own words.>
+My name is Barry and I just finished my Bachelors of Science in Biology from the University of British Columbia. Prior to entering UBC’s Master of Data Science program I worked as a research assistant in an immunology lab that investigated the relationship between Epstein-Barr virus and multiple sclerosis. I am hoping to gain both foundational and technical data science skills from UBC’s Master of Data Science, allowing me to expand my data science toolkit within the context of immunology.
 
 ## [Michael Chan](https://github.com/michaelchan0491)
 

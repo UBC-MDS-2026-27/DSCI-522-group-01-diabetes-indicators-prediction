@@ -60,8 +60,6 @@ Our analysis investigates how well BMI predicts diabetes status in U.S. adults, 
 
 To answer this question, we used the CDC Diabetes Health Indicators data set, which contains `{python} n_total_text` survey responses from U.S. adults collected through the 2015 Behavioral Risk Factor Surveillance System (BRFSS), an annual health-related telephone survey run by the Centers for Disease Control and Prevention [@cdc2015brfss]. The version we use was cleaned by @teboul2021dataset and is publicly available from the University of California, Irvine (UCI) Machine Learning Repository [@cdc2017diabetesindicators], and its target groups respondents with prediabetes and respondents with diabetes into a single class, which we compare with respondents without diabetes.
 
-# Methods
-
 ## Data
 
 The data set used in this project is the CDC Diabetes Health Indicators data set, which contains health care statistics and lifestyle survey responses from U.S. adults along with their diabetes status. The data were originally collected by the CDC through the BRFSS, an annual health-related telephone survey [@cdc2015brfss]. The version we use is a cleaned subset of the 2015 BRFSS survey prepared by Alex Teboul [@teboul2021dataset]. It was sourced from the University of California, Irvine (UCI) Machine Learning Repository [@cdc2017diabetesindicators] and can be found [here](https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators).
@@ -71,6 +69,8 @@ Each row in the data set represents one survey respondent, giving `{python} n_to
 (Note: Claude AI helped generate this description of how the data were curated and made publicly available)
 
 The data are downloaded by `scripts/01_download_data.py`, which retrieves the "CDC Diabetes Health Indicators" entry from the UCI Machine Learning Repository (ID 891) using the ucimlrepo Python package. The package returns the features and the target variable as separate data frames, which the script combines into a single data set and saves as `cdc_diabetes_health_indicators.csv` in `data/raw/`.
+
+# Methods
 
 ## Splitting our data into training and test sets
 
@@ -101,10 +101,27 @@ The figure and the summary table below are made by `scripts/03_eda.py` from the 
 #| tbl-cap: "Summary statistics of BMI by diabetes status in the training data."
 bmi_summary
 ```
+```{python}
+#| echo: false
+
+total = bmi_summary["Count"].sum()
+
+no_diabetes_pct = (
+    bmi_summary.loc["No diabetes", "Count"] / total * 100
+)
+
+diabetes_pct = (
+    bmi_summary.loc["Diabetes or prediabetes", "Count"] / total * 100
+)
+
+no_diabetes_pct_text = Markdown(f"{no_diabetes_pct:.1f}%")
+diabetes_pct_text = Markdown(f"{diabetes_pct:.1f}%")
+```
 
 ## Applying BMI to predict diabetes status
 
-We then built a logistic regression model in a pipeline that first standardizes BMI, rescaling it to have a mean of 0 and a standard deviation of 1. To address the class imbalance, we used grid search with 3-fold cross-validation to compare a standard logistic regression with a class-balanced version, which gives more weight to the smaller diabetic class during training. We used the F1 score as the evaluation metric because it balances precision and recall. Accuracy would be misleading here, since a model that predicts "no diabetes" for everyone would still score highly. The models are fitted by `scripts/04_model_pipeline.py`. We opted to use logistic regression because it is interpretable and provides estimates for the probability of belonging to the positive class. Logistic regression also provides a simple, standard baseline for binary classification using one predictor. 
+We then built a logistic regression model in a pipeline that first standardizes BMI, rescaling it to have a mean of 0 and a standard deviation of 1. To address the class imbalance, we used grid search with 3-fold cross-validation to compare a standard logistic regression with a class-balanced version, which gives more weight to the smaller diabetic class during training. We used the F1 score as the evaluation metric because it balances precision and recall. Accuracy would be misleading here, since a model that predicts "no diabetes" for everyone would still score highly. The models are fitted by `scripts/04_model_pipeline.py`. The dataset exhibits class imbalance, with `{python} no_diabetes_pct_text` of respondents having no diabetes and `{python} diabetes_pct_text`
+having diabetes or prediabetes. We opted to use logistic regression because it is interpretable and provides estimates for the probability of belonging to the positive class. Logistic regression also provides a simple, standard baseline for binary classification using one predictor. 
 
 
 

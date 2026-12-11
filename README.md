@@ -1,4 +1,4 @@
-# Diabetes Indicator Prediction 
+# Diabetes Indicator Prediction
 
 **Authors:** Alejandro Gutierrez, Barry Siu, Michael Chan, & Migs Dimayacyac
 
@@ -12,17 +12,17 @@ In this project, we asked whether body mass index (BMI) alone can predict whethe
 
 The data set used in this project is the CDC Diabetes Health Indicators data set, which contains health care statistics and lifestyle survey responses from U.S. adults along with their diabetes status. The data were originally collected by the Centers for Disease Control and Prevention through the Behavioral Risk Factor Surveillance System (BRFSS), an annual health-related telephone survey (Centers for Disease Control and Prevention 2015). The version we use is a cleaned subset of the 2015 BRFSS survey prepared by Alex Teboul (Teboul 2021). It was sourced from the UCI Machine Learning Repository ("CDC Diabetes Health Indicators" 2017) and can be found [here](https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators).
 
-Each row in the data set represents one survey respondent, giving 253,680 rows and 21 features with no missing values. The target variable, `Diabetes_binary`, indicates whether the respondent has no diabetes (0) or prediabetes or diabetes (1). The features include chronic health conditions (e.g., high blood pressure, high cholesterol, heart disease), lifestyle factors (e.g., BMI, smoking, physical activity, fruit and vegetable consumption), health care access, self-rated physical and mental health, and demographic information (sex, age group, education and income).
+Each row in the data set represents one survey respondent, giving 253,680 rows and 21 features with no missing values. The target variable, `Diabetes_binary`, indicates whether the respondent has no diabetes (0) or prediabetes or diabetes (1). The features include chronic health conditions (e.g., high blood pressure, high cholesterol, heart disease), lifestyle factors (e.g., BMI, smoking, physical activity, fruit and vegetable consumption), health care access, self-rated physical and mental health, and demographic information (sex, age group, education, and income).
 
 (Note: Claude AI helped generate this description of how the data were curated and made publicly available)
 
 ## Report
 
-The project website is at <https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/>. The final report is available as a [web page](https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/reports/diabetes-indicators-prediction.html) and as a [PDF](https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/reports/diabetes-indicators-prediction.pdf).
+The project website is at <https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/>. Its homepage is built from this README, and it also has an about page for the team. The final report is available as a [web page](https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/reports/diabetes-indicators-prediction.html) and as a [PDF](https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/reports/diabetes-indicators-prediction.pdf).
 
-## Usage 
+## Usage
 
-Our analysis should run inside a Docker container, ensuring everyone uses the same software and package versions. The image is published on Docker Hub at [Docker dsci-522-group-01-diabetes-indicators-prediction](https://hub.docker.com/r/agutzz/dsci-522-group-01-diabetes-indicators-prediction/)
+Our analysis should run inside a Docker container, ensuring everyone uses the same software and package versions. The image is published on Docker Hub at [Docker dsci-522-group-01-diabetes-indicators-prediction](https://hub.docker.com/r/agutzz/dsci-522-group-01-diabetes-indicators-prediction/).
 
 ### Setup
 
@@ -37,15 +37,15 @@ Make sure you run the following commands in the root of this repository.
 
 ### 1. Make an ssh key
 
-You will need to make an ssh key if you do not have one yet, run the command below and press enter at each question:
+If you do not have an ssh key yet, make one by running the command below and pressing Enter at each question:
 
 ```bash
 ssh-keygen -t ed25519
 ```
 
-Without this ssh key, Docker will automatically make a folder named `~/.ssh/id_ed25519.pub` instead, and connecting to the container over ssh will continually fail until you delete that folder and make an ssh key.
+Without this ssh key, Docker automatically makes a folder named `~/.ssh/id_ed25519.pub` where the key file should be, and connecting to the container over ssh will keep failing until you delete that folder and make an ssh key.
 
-### 2. Download the image:
+### 2. Download the image
 
 ```bash
 docker compose pull
@@ -83,7 +83,7 @@ The functions in `src/` have tests in `tests/`, written with pytest. To run all 
 docker compose run --rm analysis-env uv run python -m pytest
 ```
 
-Each test prints a dot when it passes, and pytest ends with a summary such as `16 passed`. If a test fails, pytest names the test and shows what it expected and what it got.
+Each test prints a dot when it passes, and pytest ends with a summary such as `45 passed`. If a test fails, pytest names the test and shows what it expected and what it got.
 
 If you see an error such as "Cannot connect to the Docker daemon", Docker Desktop is not running. Open it, wait until the Docker engine is running, and run the command again.
 
@@ -96,11 +96,9 @@ See [`CONTRIBUTING.md`](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-dia
 - [Docker](https://www.docker.com/)
 - The image is built from the [`Dockerfile`](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/blob/main/Dockerfile) within this repository. It will install Quarto, uv, and Python with packages listed in [`pyproject.toml`](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/blob/main/pyproject.toml) (exact versions are locked in [`uv.lock`](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/blob/main/uv.lock)).
 
-
 ## AI use statement
 
 Generative AI tools were used in parts of this project. Wherever generative AI contributed to the report or code, we added a note at that location stating where it was used and which AI tool generated the content (for example, "Claude AI helped generate this description…" or a code comment noting AI assistance). All AI-generated content was reviewed, edited, and verified by the authors, who take full responsibility for the final report. All contributors followed the UBC Master of Data Science (MDS) policies on the use of generative AI.
-
 
 ## License
 

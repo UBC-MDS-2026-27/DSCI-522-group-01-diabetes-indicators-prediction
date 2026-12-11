@@ -25,10 +25,10 @@ from pathlib import Path
 
 import click
 import pandera.pandas as pa
-from sklearn.model_selection import train_test_split
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from src.read_raw_csv import read_raw_csv
+from src.split_data import split_data
 
 FEATURES = ["BMI"]
 TARGET = "Diabetes_binary"
@@ -128,12 +128,7 @@ def main(raw_data, data_to, seed):
     RAW_SCHEMA.validate(df)
     df = df[[*FEATURES, TARGET]]
 
-    train_df, test_df = train_test_split(
-        df,
-        test_size=0.2,
-        random_state=seed,
-        stratify=df[TARGET],
-    )
+    train_df, test_df = split_data(df, target=TARGET, test_size=0.2, seed=seed)
     validate_training_correlations(train_df)
 
     processed_dir = Path(data_to)

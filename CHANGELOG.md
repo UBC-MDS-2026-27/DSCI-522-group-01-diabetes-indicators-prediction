@@ -29,7 +29,7 @@ Each entry gives the feedback, who gave it, what we changed, and a link to the e
 -   **TA, Milestone 1:** the Code of Conduct did not clearly cite its source.
     Added an Attribution section that links to the Code of Conduct it was adapted from. ([#50](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/50))
 
-### TA feedback on the report (Milestone 1)
+### TA feedback on the report
 
 -   **TA, Milestone 1 (Summary):** the findings were not reported with numbers, their importance and limitations were not discussed, and accuracy was mentioned repeatedly.
     Rewrote the Summary to report the main results with numbers computed in the report (recall, precision, F1 score and ROC AUC), added what the results mean and their main limitations, and removed the sentences about F1 score versus accuracy. ([#166](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/166))
@@ -40,9 +40,9 @@ Each entry gives the feedback, who gave it, what we changed, and a link to the e
 -   **TA, Milestone 1 (Methods):** the methods were not described clearly or thoroughly enough, the class imbalance was not quantified, and the choice of model was not justified.
     Justified logistic regression: it is interpretable, gives the probability of the positive class, and is a simple, standard baseline for one predictor ([#184](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/184)). Quantified the class imbalance with the percentage of respondents in each class, computed in the report. ([#193](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/193))
 -   **TA, Milestone 1 (Discussion):** the Discussion should relate self-reported BMI to the results, address grouping prediabetes with diabetes, and distinguish association from cause and effect.
-    Added that self-reported BMI tends to be under-reported, which adds noise and may weaken how well BMI separates the groups; that grouping prediabetes with diabetes may blur the relationship, so separating them is future work; and that the model shows BMI is associated with diabetes status, not that BMI causes diabetes. ([#NUMBER](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/NUMBER))
+    Added that self-reported BMI tends to be under-reported, which adds noise and may weaken how well BMI separates the groups; that grouping prediabetes with diabetes may blur the relationship, so separating them is future work; and that the model shows BMI is associated with diabetes status, not that BMI causes diabetes. ([#198](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/198))
 -   **TA, Milestone 1 (Discussion):** the argument about false positives was misleading, because the cited reference is about the cost of having diabetes, not of being misclassified.
-    Rewrote the false-positive paragraph: a false positive from screening mainly leads to unnecessary confirmatory blood tests and worry, since diagnosis requires those tests, and removed the claim based on Parker et al. (2024). ([#NUMBER](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/NUMBER))
+    Rewrote the false-positive paragraph: a false positive from screening mainly leads to unnecessary confirmatory blood tests and worry, since diagnosis requires those tests, and removed the claim based on Parker et al. (2024). ([#198](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/198))
 
 ## [3.0.0] - 2026-12-14
 

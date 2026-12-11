@@ -7,7 +7,7 @@ This project was created by four students in the Master of Data Science program 
 
 ## [Alejandro Gutierrez](https://github.com/agutzz)
 
-<Alejandro: a few sentences in your own words, such as your background and what interests you in data science.>
+My name is Alejandro, but I usually go by Alex. I have a bachelor’s degree in Computer Software Engineering and six years of professional experience as an AEM Front-End Developer. I decided to pursue a Master of Data Science to expand my technical expertise, transition into a career in data engineering or data science, and apply the knowledge and skills I gain throughout the program to my personal projects.
 
 ## [Barry Siu](https://github.com/barrysiu-connect)
 

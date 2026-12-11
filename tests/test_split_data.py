@@ -140,3 +140,14 @@ def test_single_class_raises_error():
 
     with pytest.raises(ValueError, match="must contain both classes"):
         split_data(df, "target", 0.2, 500)
+
+
+def test_target_with_string_labels_raises_error():
+    """Target labels are not numeric."""
+    df = pd.DataFrame({
+        "feature": range(10),
+        "target": ["0"] * 5 + ["1"] * 5
+    })
+
+    with pytest.raises(ValueError, match="must only contain 0 and 1"):
+        split_data(df, "target", 0.2, 500)

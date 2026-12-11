@@ -109,7 +109,9 @@ bmi_summary
 
 ## Applying BMI to predict diabetes status
 
-We then built a logistic regression model in a pipeline that first standardizes BMI, rescaling it to have a mean of 0 and a standard deviation of 1. To address the class imbalance, we used grid search with 3-fold cross-validation to compare a standard logistic regression with a class-balanced version, which gives more weight to the smaller diabetic class during training. We used the F1 score as the evaluation metric because it balances precision and recall. Accuracy would be misleading here, since a model that predicts "no diabetes" for everyone would still score highly. The models are fitted by `scripts/04_model_pipeline.py`.
+We then built a logistic regression model in a pipeline that first standardizes BMI, rescaling it to have a mean of 0 and a standard deviation of 1. To address the class imbalance, we used grid search with 3-fold cross-validation to compare a standard logistic regression with a class-balanced version, which gives more weight to the smaller diabetic class during training. We used the F1 score as the evaluation metric because it balances precision and recall. Accuracy would be misleading here, since a model that predicts "no diabetes" for everyone would still score highly. The models are fitted by `scripts/04_model_pipeline.py`. We opted to use logistic regression because it is interpretable and provides estimates for the probability of belonging to the positive class. Logistic regression also provides a simple, standard baseline for binary classification using one predictor. 
+
+
 
 ```{python}
 # cross-validation result saved by scripts/04_model_pipeline.py

@@ -40,10 +40,6 @@ n_train_text = Markdown(f"{n_train:,}")
 n_test_text = Markdown(f"{n_test:,}")
 n_diabetes_test_text = Markdown(f"{int(confusion_matrix.loc[diabetes].sum()):,}")
 n_found_text = Markdown(f"{int(confusion_matrix.loc[diabetes, diabetes]):,}")
-#n_no_diabetes = 174667
-#n_diabetes = 28277
-#total = n_no_diabetes + n_diabetes
-
 summary_recall_text = Markdown(f"{logistic['Recall']:.1%}")
 summary_precision_text = Markdown(f"{logistic['Precision']:.1%}")
 summary_f1_text = Markdown(f"{logistic['F1 score']:.3f}")

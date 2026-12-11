@@ -28,8 +28,9 @@ data/raw/cdc_diabetes_health_indicators.csv : scripts/01_download_data.py
 
 # 2. Validate the raw data, and split it into a training set and a test set.
 # One command makes both files, so both are targets.
+# TODO: Add src/__init__.py and src/split_data.py when script 02 imports it
 data/processed/train.csv data/processed/test.csv : data/raw/cdc_diabetes_health_indicators.csv \
-    scripts/02_clean_validate_split.py src/__init__.py src/read_raw_csv.py src/split_data.py
+    scripts/02_clean_validate_split.py src/read_raw_csv.py
 	uv run python scripts/02_clean_validate_split.py \
 		--raw-data data/raw \
 		--data-to data/processed \
@@ -37,8 +38,9 @@ data/processed/train.csv data/processed/test.csv : data/raw/cdc_diabetes_health_
 
 # 3. Exploratory data analysis: plot the distribution of BMI by diabetes status
 # and save a table of summary statistics for each group.
+# TODO: Add src/__init__.py to the prerequisites
 results/figures/bmi_distribution.png results/tables/bmi_summary.csv : data/processed/train.csv \
-    scripts/03_eda.py src/__init__.py src/make_bmi_summary.py
+    scripts/03_eda.py src/make_bmi_summary.py
 	uv run python scripts/03_eda.py \
 		--train-data data/processed/train.csv \
 		--plot-to results/figures/bmi_distribution.png \
@@ -56,37 +58,42 @@ results/models/logistic_model.pkl results/models/dummy_model.pkl results/tables/
 
 # 5. Evaluate the fitted models on the test data.
 # Save a table of test scores and the confusion matrix.
+# TODO: Add src/__init__.py to the prerequisites
 results/tables/test_scores.csv results/tables/confusion_matrix.csv : data/processed/test.csv \
     results/models/logistic_model.pkl results/models/dummy_model.pkl \
-    scripts/05_model_evaluation.py src/__init__.py src/get_scores.py
+    scripts/05_model_evaluation.py src/get_scores.py
 	uv run python scripts/05_model_evaluation.py \
 		--test-data data/processed/test.csv \
 		--logistic-model-from results/models/logistic_model.pkl \
 		--dummy-model-from results/models/dummy_model.pkl \
 		--results-to results/tables
 
-# 6. Render the whole website into docs/: the homepage, the report, and the about page.
-# It depends on everything it reads: the source files, the Quarto settings,
-# and the figures and tables.
-# TODO: Add reports/references.bib once the report uses it.
-# TODO: Add the data files once the report reads them for sample sizes.
-# TODO: Enable PDF output in the report's Quarto settings when it is ready.
-docs/index.html : _quarto.yml index.qmd about.qmd README.md \
+# 6. Render the report to self-contained HTML and PDF.
+reports/diabetes-indicators-prediction.html reports/diabetes-indicators-prediction.pdf : \
     reports/diabetes-indicators-prediction.qmd \
+    reports/references.bib \
+    _quarto.yml \
     results/figures/bmi_distribution.png \
     results/tables/bmi_summary.csv \
     results/tables/cv_results.csv \
     results/tables/test_scores.csv \
     results/tables/confusion_matrix.csv
-	uv run quarto render
+	uv run quarto render reports/diabetes-indicators-prediction.qmd
 
-# 7. Publish the website on GitHub Pages, which serves the docs/ folder.
-# Commit and push docs/ after this runs.
-publish : docs/index.html
+# 7. Publish the HTML report and PDF to GitHub Pages.
+publish : docs/index.html docs/diabetes-indicators-prediction.pdf
 
-# Delete the generated data, results, and standalone report output,
-# so `make all` starts the analysis from scratch.
-# Keep docs/, because GitHub Pages serves the published website from it.
+docs/index.html : reports/diabetes-indicators-prediction.html
+	mkdir -p docs
+	cp reports/diabetes-indicators-prediction.html docs/index.html
+	touch docs/.nojekyll
+
+docs/diabetes-indicators-prediction.pdf : reports/diabetes-indicators-prediction.pdf
+	mkdir -p docs
+	cp reports/diabetes-indicators-prediction.pdf docs/diabetes-indicators-prediction.pdf
+
+# Remove generated analysis files and intermediate reports. Keep docs/.
 clean :
 	uv run rm -rf data results reports/diabetes-indicators-prediction_files
-	uv run rm -f reports/diabetes-indicators-prediction.html
+	uv run rm -f reports/diabetes-indicators-prediction.html \
+		reports/diabetes-indicators-prediction.pdf

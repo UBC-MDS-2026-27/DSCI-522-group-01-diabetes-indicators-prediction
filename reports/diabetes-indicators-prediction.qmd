@@ -184,13 +184,15 @@ As shown in @tbl-test-scores, the logistic regression model has an accuracy of `
 
 The model also produced `{python} false_positives` false positives, suggesting that BMI alone is not sufficient for reliable diabetes classification. Although the model identifies more than half of the diabetes cases, it has low precision and still produces a large number of false negatives.
 
+It should be noted that the BMI scores were self-reported, which may affect the overall reliability of the values and hence its implications on the model. More is discussed in the discussion for this section.
+
 Overall, our results suggest that BMI has some predictive value for diabetes status, as the model identified diabetes cases that the baseline missed. However, its overall accuracy is lower than that of the dummy classifier because of the many false positives.
 
 # Discussion
 
 ## Diabetes diagnostic testing
 
-Outperforming the dummy classifier only shows that our model learned something from BMI. It does not tell us whether the model is good enough to be useful. To judge that, we compare it with a more meaningful benchmark: the tests clinicians actually use to diagnose diabetes. Diabetes can be diagnosed using several criteria: a glycated hemoglobin (HbA1c) level of 6.5% or higher; a fasting plasma glucose (FPG) level of 126 mg/dL or higher; a 2-hour plasma glucose (2-h PG) level of 200 mg/dL or higher during a 75 g oral glucose tolerance test (OGTT); or classic symptoms of hyperglycemia, such as polyuria (frequent urination), polydipsia (excessive thirst), and unexplained weight loss, together with a random plasma glucose level of 200 mg/dL or higher [@ada2026diagnosis]. In the absence of clear hyperglycemia, a diagnosis requires two abnormal results, either from the same test repeated or from two different tests, such as HbA1c and FPG.
+Outperforming the dummy classifier only shows that our model learned something from BMI. It does not tell us whether the model is good enough to be useful. The model aims to find an association between BMI and diabetes, yet BMI does not have a casual relationship to diabetes. Such an association can be attributed to shared risk factors to health. However, a more meaningful benchmark includes tests clinicians actually use to diagnose diabetes. Diabetes can be diagnosed using several criteria: a glycated hemoglobin (HbA1c) level of 6.5% or higher; a fasting plasma glucose (FPG) level of 126 mg/dL or higher; a 2-hour plasma glucose (2-h PG) level of 200 mg/dL or higher during a 75 g oral glucose tolerance test (OGTT); or classic symptoms of hyperglycemia, such as polyuria (frequent urination), polydipsia (excessive thirst), and unexplained weight loss, together with a random plasma glucose level of 200 mg/dL or higher [@ada2026diagnosis]. In the absence of clear hyperglycemia, a diagnosis requires two abnormal results, either from the same test repeated or from two different tests, such as HbA1c and FPG.
 
 ## Comparison of our model with diagnostic-feature models
 
@@ -198,11 +200,13 @@ These diagnostic criteria highlight the importance of measuring blood glucose wh
 
 ## Consequences of ineffective predictive models
 
-In addition to its low ROC AUC, our BMI-only model produced many false negatives and false positives. A false negative would classify a person with diabetes as not having diabetes, which could delay their treatment or mean they are not treated at all. This can have severe consequences, because the risk of complications, including stroke, myocardial infarction (heart attack), heart failure, end-stage kidney disease, and death, increases with the duration of diabetes [@morton2022association]. A false positive would classify a person without diabetes as having diabetes, which could have financial as well as health consequences. In the U.S., people diagnosed with diabetes have medical expenditures roughly 2.6 times higher than those without diabetes [@parker2024economic]. Therefore, a false positive diagnosis could lead to unnecessary health care costs for patients, inappropriate use of medication and its side effects, and misallocation of hospital resources. These consequences show that using our model in practice could cause serious harm unless its precision and recall were substantially improved.
+In addition to its low ROC AUC, our BMI-only model produced many false negatives and false positives. A false negative would classify a person with diabetes as not having diabetes, which could delay their treatment or mean they are not treated at all. This can have severe consequences, because the risk of complications, including stroke, myocardial infarction (heart attack), heart failure, end-stage kidney disease, and death, increases with the duration of diabetes [@morton2022association]. A false positive would classify a person without diabetes as having diabetes. This would motivate further screening for diabetes, leading to unnecessary follow-up testing, such as confirmatory blood tests, as well as anxiety and concern for the individual. These consequences show that using our model in practice could cause serious harm unless its precision and recall were substantially improved.
 
 ## Our model does not account for other features associated with diabetes
 
 Our model uses BMI as its only feature to predict diabetes status. As a result, it leaves out many other factors associated with diabetes, including hypertension (high blood pressure), dyslipidemia (abnormal blood cholesterol or fat levels), smoking, sleep, family history, and ethnicity [@ismail2021association]. By relying on BMI alone, our model ignores that diabetes is a multifactorial disease, arising from the combined effects of many genetic, lifestyle, and environmental factors rather than body weight alone.
+
+Another issue with relying on BMI only is that the BMI scores were self-reported. Due to social pressures or self-esteem issues, self-reporting can result in underreporting either the weight, particularly with women, or height, particularly with men [@nu16111704]. Inconsistent reporting can contribute to noisy data and increased variability that is difficult to measure, which only makes classifying on the basis of BMI more difficult.
 
 ## Potentially improving our predictive model
 
@@ -211,6 +215,8 @@ Adding other features associated with diabetes [@ismail2021association], such as
 In improving our F1 score, we could test different thresholds. Comparing our recall score of `{python} summary_recall_text` with our precision score of `{python} summary_precision_text`, we can see that precision is currently bringing the total F1 score down. In increasing the threshold from the default value of 0.5, we can possibly increase the precision score at the cost of reducing recall, which is beneficial as reducing false positives would mean fewer false diagnoses. It should be noted that increasing false negatives are extremely consequential, so a balance should be achieved to minimize both false positives and false negatives rates. Ideally, this should increase the overall F1 score.
 
 We only explored logistic regression to predict diabetes status from a single feature, BMI. Trying other models and tuning their hyperparameters could make our predictions more accurate and robust.
+
+Within our model, prediabetics and diabetics were grouped into the positive class. However, the data itself originally distingushes between the two classes. Updating the model as a multinomial logistic regression that can predict for no diabetes, prediabetes, and diabetes might allow for more predictive value since there could be separate BMI thresholds that distinguish between the three classes.
 
 Finally, our data set describes U.S. adults, so our results may not fully reflect the Canadian population. Repeating this analysis with Canadian data would let us check whether the same relationships hold in Canada and would make our findings more relevant from a Canadian public health perspective.
 

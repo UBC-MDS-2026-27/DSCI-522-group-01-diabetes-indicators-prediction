@@ -83,7 +83,7 @@ The functions in `src/` have tests in `tests/`, written with pytest. To run all 
 docker compose run --rm analysis-env uv run python -m pytest
 ```
 
-Each test prints a dot when it passes, and pytest ends with a summary such as `39 passed`. If a test fails, pytest names the test and shows what it expected and what it got.
+Each test prints a dot when it passes, and pytest ends with a summary such as `45 passed`. If a test fails, pytest names the test and shows what it expected and what it got.
 
 If you see an error such as "Cannot connect to the Docker daemon", Docker Desktop is not running. Open it, wait until the Docker engine is running, and run the command again.
 

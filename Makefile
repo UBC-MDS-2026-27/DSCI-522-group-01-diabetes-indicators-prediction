@@ -28,9 +28,8 @@ data/raw/cdc_diabetes_health_indicators.csv : scripts/01_download_data.py
 
 # 2. Validate the raw data, and split it into a training set and a test set.
 # One command makes both files, so both are targets.
-# TODO: Add src/__init__.py and src/split_data.py when script 02 imports it
 data/processed/train.csv data/processed/test.csv : data/raw/cdc_diabetes_health_indicators.csv \
-    scripts/02_clean_validate_split.py src/read_raw_csv.py
+    scripts/02_clean_validate_split.py src/read_raw_csv.py src/split_data.py
 	uv run python scripts/02_clean_validate_split.py \
 		--raw-data data/raw \
 		--data-to data/processed \
@@ -38,7 +37,6 @@ data/processed/train.csv data/processed/test.csv : data/raw/cdc_diabetes_health_
 
 # 3. Exploratory data analysis: plot the distribution of BMI by diabetes status
 # and save a table of summary statistics for each group.
-# TODO: Add src/__init__.py to the prerequisites
 results/figures/bmi_distribution.png results/tables/bmi_summary.csv : data/processed/train.csv \
     scripts/03_eda.py src/make_bmi_summary.py
 	uv run python scripts/03_eda.py \
@@ -58,7 +56,6 @@ results/models/logistic_model.pkl results/models/dummy_model.pkl results/tables/
 
 # 5. Evaluate the fitted models on the test data.
 # Save a table of test scores and the confusion matrix.
-# TODO: Add src/__init__.py to the prerequisites
 results/tables/test_scores.csv results/tables/confusion_matrix.csv : data/processed/test.csv \
     results/models/logistic_model.pkl results/models/dummy_model.pkl \
     scripts/05_model_evaluation.py src/get_scores.py

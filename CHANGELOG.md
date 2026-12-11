@@ -9,30 +9,48 @@ Each entry gives the feedback, who gave it, what we changed, and a link to the e
 
 ### Peer review
 
--   **Peer review (reviewer: [@cable12138](https://github.com/cable12138)):** raw Python code, such as the imports and the calls that display `bmi_summary`, `test_scores` and `confusion_matrix`, was visible in the rendered report.
-    Set `echo: false` in the report's YAML header, so only the tables, figures and text appear. ([#174](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/174))
 -   **Peer review (reviewer: [@nathanzhang96](https://github.com/nathanzhang96)):** the Methods section said the script stops if any validation check fails, but the duplicate check only raises a warning and keeps the duplicate rows.
-    Added a sentence to the Methods section explaining that duplicate rows only trigger a warning and are kept, because the survey has no respondent IDs, so identical answers can come from different people. ([#177](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/177))
--   **Peer review (reviewer: [@nathanzhang96](https://github.com/nathanzhang96)):** `data/raw/` and `data/processed/` were not in `.gitignore`, although the analysis scripts generate them.
-    Added `data/`, `results/` and the rendered reports in `reports/` to `.gitignore`, and removed them from the repository, because `make all` rebuilds them. ([#183](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/183))
+    Added to the Methods section that duplicate rows only trigger a warning and are kept, because the survey has no respondent IDs, so identical answers can come from different people. ([#177](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/177))
 -   **Peer review (reviewer: [@nathanzhang96](https://github.com/nathanzhang96)):** the Discussion did not consider how changing the 0.5 classification threshold would affect the trade-off between precision and recall.
-    Added a few sentences to the Discussion on how a different threshold would trade precision against recall in diabetes screening, as a direction for future work. ([#PR](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/PR))
--   **Peer review (reviewer: @[their-username]):** the report did not explain why logistic regression was chosen.
-    Added a justification to the Methods section: logistic regression is interpretable, gives the probability of the positive class, and is a simple, standard baseline for binary classification with one predictor. ([#184](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/184))
+    Added to the Discussion that lowering the threshold would catch more diabetes cases (higher recall) at the cost of more false positives (lower precision), that a lower threshold may suit screening, where missing a case is costly, and that this needs no retraining. ([#PR](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/PR))
+-   **Peer review (reviewer: [@nathanzhang96](https://github.com/nathanzhang96)):** `data/raw/` and `data/processed/` were not in `.gitignore`, although the analysis scripts generate them.
+    Added `data/`, `results/` and the rendered reports in `reports/` to `.gitignore` and removed them from the repository, because `make all` rebuilds them. ([#183](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/183))
+-   **Peer review (reviewer: [@cable12138](https://github.com/cable12138)):** raw Python code, such as the imports and the calls that display `bmi_summary`, `test_scores` and `confusion_matrix`, was visible in the rendered report.
+    Set `echo: false` for the report, so only the tables, figures and text appear. ([#174](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/174))
 
-### TA feedback
+### TA feedback on the repository files
 
--   **TA, Milestone [1 or 2]:** [paste the TA's comment].
-    Rewrote the data description in the report to explain where the data come from, what each row is, and that prediabetes and diabetes are grouped into one target class. ([#172](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/172))
--   **TA, Milestone [1 or 2]:** [paste the TA's comment].
-    [What you changed.] ([#PR](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/PR))
+-   **TA, Milestone 1:** the README's License section named only the data set's license, not the project's.
+    Rewrote the section to name the project's licenses (the report under CC BY-NC-ND 4.0 and the code under MIT) and the data's source, linked to `LICENSE.md`, and added how to cite the project. ([#159](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/159))
+-   **TA, Milestone 2:** the link to the report on GitHub Pages returned a 404 error.
+    Fixed the broken GitHub Pages URL in the README. ([#107](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/107), [#108](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/108))
+-   **TA, Milestone 1:** the Code of Conduct had spelling mistakes ("responsability", "reachout") and an invalid contact email.
+    Corrected the spelling ("responsibilities", "reach out") and replaced the email with a valid one. ([#111](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/111))
+-   **TA, Milestone 1:** the Code of Conduct did not clearly cite its source.
+    Added an Attribution section that links to the Code of Conduct it was adapted from. ([#50](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/50))
+
+### TA feedback on the report (Milestone 1)
+
+-   **TA, Milestone 1 (Summary):** the findings were not reported with numbers, their importance and limitations were not discussed, and accuracy was mentioned repeatedly.
+    Rewrote the Summary to report the main results with numbers computed in the report (recall, precision, F1 score and ROC AUC), added what the results mean and their main limitations, and removed the sentences about F1 score versus accuracy. ([#166](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/166))
+-   **TA, Milestone 1 (Introduction):** the data set was not described at a high level in the Introduction.
+    Added a paragraph at the end of the Introduction describing the CDC Diabetes Health Indicators data set: the 2015 BRFSS survey of U.S. adults, its number of responses, and where it comes from, with citations. ([#172](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/172))
+-   **TA, Milestone 1 (Introduction):** the target was not clearly defined, and it was unclear whether diabetes and prediabetes were separate groups.
+    Stated that diabetes status is binary: respondents with prediabetes or diabetes are grouped as 1 and respondents without diabetes are 0, so the model does not distinguish the two conditions. Ended the Introduction with the research question. ([#172](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/172), [#PR](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/PR))
+-   **TA, Milestone 1 (Methods):** the methods were not described clearly or thoroughly enough, the class imbalance was not quantified, and the choice of model was not justified.
+    Justified logistic regression: it is interpretable, gives the probability of the positive class, and is a simple, standard baseline for one predictor ([#184](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/184)). Quantified the class imbalance with the percentage of respondents in each class, computed in the report. ([#PR](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/PR))
+-   **TA, Milestone 1 (Discussion):** the Discussion should relate self-reported BMI to the results, address grouping prediabetes with diabetes, and distinguish association from cause and effect.
+    Added that self-reported BMI tends to be under-reported, which adds noise and may weaken how well BMI separates the groups; that grouping prediabetes with diabetes may blur the relationship, so separating them is future work; and that the model shows BMI is associated with diabetes status, not that BMI causes diabetes. ([#PR](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/PR))
+-   **TA, Milestone 1 (Discussion):** the argument about false positives was misleading, because the cited reference is about the cost of having diabetes, not of being misclassified.
+    Rewrote the false-positive paragraph: a false positive from screening mainly leads to unnecessary confirmatory blood tests and worry, since diagnosis requires those tests, and removed the claim based on Parker et al. (2024). ([#PR](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/PR))
 
 ## [3.0.0] - 2026-12-14
 
 ### Added
 
--   A `Makefile`: `make all` runs the whole analysis, renders the report and publishes it to `docs/`, and `make clean` deletes everything the pipeline made except `docs/`. ([#181](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/181))
--   Functions in `src/`, each tested with pytest in `tests/`: `get_scores` ([#164](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/164)), `make_bmi_summary` ([#162](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/162), [#167](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/167)) and `read_raw_csv` ([#181](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/181)).
+-   A `Makefile`: `make all` runs the whole analysis and builds the project website in `docs/`, and `make clean` deletes everything it made. ([#181](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/181), [#PR](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/PR))
+-   A project website on GitHub Pages, with a homepage built from the README, the report in HTML and PDF, and an about page. ([#PR](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/PR))
+-   Functions in `src/`, each tested with pytest in `tests/`: `get_scores` ([#164](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/164)), `make_bmi_summary` ([#162](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/162)), `read_raw_csv` ([#181](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/181)) and `split_data` ([#PR](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/PR)).
 -   pytest as a project dependency. ([#150](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/150))
 -   Citations from a BibTeX file, with a reference list at the end of the report. ([#177](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/177))
 

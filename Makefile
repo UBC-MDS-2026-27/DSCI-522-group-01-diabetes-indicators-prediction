@@ -15,7 +15,7 @@
 # Delete a target if its command fails after changing it.
 .DELETE_ON_ERROR:
 
-# Run the whole analysis, render the report and publish the website to docs/.
+# Run the whole analysis and build the project website in docs/.
 # It is the first target, so plain `make` runs it too.
 all : publish
 
@@ -68,32 +68,27 @@ results/tables/test_scores.csv results/tables/confusion_matrix.csv : data/proces
 		--dummy-model-from results/models/dummy_model.pkl \
 		--results-to results/tables
 
-# 6. Render the report to self-contained HTML and PDF.
-reports/diabetes-indicators-prediction.html reports/diabetes-indicators-prediction.pdf : \
+# 6. Render the whole project website into docs/: the homepage (index.qmd,
+# which includes README.md), the report as HTML and PDF, and the about page.
+# quarto render empties docs/ first, so no old pages are left over.
+# It depends on every file the website reads: the Quarto settings, the pages,
+# the report's references, and the figures and tables the report shows.
+docs/index.html : _quarto.yml index.qmd about.qmd README.md \
     reports/diabetes-indicators-prediction.qmd \
     reports/references.bib \
-    _quarto.yml \
     results/figures/bmi_distribution.png \
     results/tables/bmi_summary.csv \
     results/tables/cv_results.csv \
     results/tables/test_scores.csv \
     results/tables/confusion_matrix.csv
-	uv run quarto render reports/diabetes-indicators-prediction.qmd
+	uv run quarto render
 
-# 7. Publish the HTML report and PDF to GitHub Pages.
-publish : docs/index.html docs/diabetes-indicators-prediction.pdf
+# 7. Publish the website on GitHub Pages, which serves the docs/ folder.
+# Commit and push docs/ after this runs.
+publish : docs/index.html
 
-docs/index.html : reports/diabetes-indicators-prediction.html
-	mkdir -p docs
-	cp reports/diabetes-indicators-prediction.html docs/index.html
-	touch docs/.nojekyll
-
-docs/diabetes-indicators-prediction.pdf : reports/diabetes-indicators-prediction.pdf
-	mkdir -p docs
-	cp reports/diabetes-indicators-prediction.pdf docs/diabetes-indicators-prediction.pdf
-
-# Remove generated analysis files and intermediate reports. Keep docs/.
+# Delete everything make all creates, including the website in docs/,
+# so the next make all rebuilds the whole analysis and the website.
 clean :
-	uv run rm -rf data results reports/diabetes-indicators-prediction_files
-	uv run rm -f reports/diabetes-indicators-prediction.html \
-		reports/diabetes-indicators-prediction.pdf
+	rm -rf data results docs
+	rm -rf reports/diabetes-indicators-prediction_files

@@ -214,6 +214,8 @@ Adding other features associated with diabetes [@ismail2021association], such as
 
 We only explored logistic regression to predict diabetes status from a single feature, BMI. Trying other models and tuning their hyperparameters could make our predictions more accurate and robust.
 
+Within our model, prediabetics and diabetics were grouped into the positive class. However, the data itself originally distingushes between the two classes. Updating the model as a multinomial logistic regression that can predict for no diabetes, prediabetes, and diabetes might allow for more predictive value since there could be separate BMI thresholds that distinguish between the three classes.
+
 Finally, our data set describes U.S. adults, so our results may not fully reflect the Canadian population. Repeating this analysis with Canadian data would let us check whether the same relationships hold in Canada and would make our findings more relevant from a Canadian public health perspective.
 
 

@@ -1,3 +1,19 @@
 project:
   render:
     - reports/diabetes-indicators-prediction.qmd
+
+format:
+  html:
+    embed-resources: true
+    toc: true
+    toc-depth: 3
+    format-links:
+      - html
+      - text: PDF
+        href: diabetes-indicators-prediction.pdf
+        icon: file-pdf
+  typst:
+    toc: true
+    toc-depth: 3
+    fig-format: png
+    citeproc: true

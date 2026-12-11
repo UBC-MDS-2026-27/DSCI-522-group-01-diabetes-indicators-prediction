@@ -5,14 +5,6 @@ date: today
 jupyter: python3
 execute:
   echo: false
-format:
-  html:
-    toc: true
-    toc-depth: 3
-    embed-resources: true
-  typst:
-    toc: true
-    toc-depth: 3
 bibliography: references.bib
 ---
 
@@ -41,8 +33,11 @@ confusion_matrix.columns.name = "Predicted diabetes status"
 # values for the summary, read from the tables the scripts saved
 logistic = test_scores.loc["Logistic regression"]
 diabetes = "Diabetes or prediabetes"
+n_train = int(bmi_summary["Count"].sum())
 n_test = int(confusion_matrix.to_numpy().sum())
-n_total_text = Markdown(f"{int(bmi_summary['Count'].sum()) + n_test:,}")
+n_total_text = Markdown(f"{n_train + n_test:,}")
+n_train_text = Markdown(f"{n_train:,}")
+n_test_text = Markdown(f"{n_test:,}")
 n_diabetes_test_text = Markdown(f"{int(confusion_matrix.loc[diabetes].sum()):,}")
 n_found_text = Markdown(f"{int(confusion_matrix.loc[diabetes, diabetes]):,}")
 summary_recall_text = Markdown(f"{logistic['Recall']:.1%}")
@@ -81,7 +76,7 @@ The data are downloaded by `scripts/01_download_data.py`, which retrieves the "C
 
 Before splitting, `scripts/02_clean_validate_split.py` checks the raw data with the pandera package. It checks the file format, the column names and types, missing values, empty and duplicate rows, value ranges, category levels, the distribution of the target, and correlations among the features and between the features and the target. The correlation checks use only the training data, so the test set does not influence them. If any check fails, the script stops before saving the training and test sets. However duplicate rows only trigger a warning and are kept, this is because the survey has no respondent IDs, so identical answers can come from different people. 
 
-The same script then splits the data into a training set (80%) and a test set (20%). Because most respondents do not have diabetes, we used a stratified split so that both sets have the same proportion of diabetic and non-diabetic respondents. The training and test sets were saved to `data/processed/`, and the test set was set aside until the final evaluation so that it would not influence model building.
+The same script then splits the data into a training set of `{python} n_train_text` observations (80%) and a test set of `{python} n_test_text` observations (20%). Because most respondents do not have diabetes, we used a stratified split so that both sets have the same proportion of diabetic and non-diabetic respondents. The training and test sets were saved to `data/processed/`, and the test set was set aside until the final evaluation so that it would not influence model building.
 
 We selected BMI as our only predictor and diabetes status as our target variable because our research question focuses on whether BMI alone can predict diabetes. Keeping only these two variables lets us evaluate the predictive ability of BMI on its own. Additionally, splitting the data at this stage avoids using information from the test set to make modelling decisions.
 
@@ -97,7 +92,7 @@ High BMI is strongly associated with diabetes [@rafiq2018bodymass]. Based on thi
 
 The figure and the summary table below are made by `scripts/03_eda.py` from the training data only, so the test set stays unseen.
 
-![BMI distribution by diabetes status in the training data.](../results/figures/bmi_distribution.png){#fig-bmi-distribution width=80%}
+![BMI distribution by diabetes status in the training data.](../results/figures/bmi_distribution.png){#fig-bmi-distribution width=80% fig-alt="Overlapping density curves of BMI for respondents with and without diabetes or prediabetes; the curve for diabetes or prediabetes is shifted toward higher BMI values."}
 
 @fig-bmi-distribution shows that the BMI distribution for respondents with diabetes or prediabetes is shifted toward higher values compared with those without diabetes, and @tbl-bmi-summary shows that their mean and median BMI are also higher. This supports our choice of BMI as a predictor of diabetes status.
 
@@ -109,7 +104,9 @@ bmi_summary
 
 ## Applying BMI to predict diabetes status
 
-We then built a logistic regression model in a pipeline that first standardizes BMI, rescaling it to have a mean of 0 and a standard deviation of 1. To address the class imbalance, we used grid search with 3-fold cross-validation to compare a standard logistic regression with a class-balanced version, which gives more weight to the smaller diabetic class during training. We used the F1 score as the evaluation metric because it balances precision and recall. Accuracy would be misleading here, since a model that predicts "no diabetes" for everyone would still score highly. The models are fitted by `scripts/04_model_pipeline.py`.
+We then built a logistic regression model in a pipeline that first standardizes BMI, rescaling it to have a mean of 0 and a standard deviation of 1. To address the class imbalance, we used grid search with 3-fold cross-validation to compare a standard logistic regression with a class-balanced version, which gives more weight to the smaller diabetic class during training. We used the F1 score as the evaluation metric because it balances precision and recall. Accuracy would be misleading here, since a model that predicts "no diabetes" for everyone would still score highly. The models are fitted by `scripts/04_model_pipeline.py`. We opted to use logistic regression because it is interpretable and provides estimates for the probability of belonging to the positive class. Logistic regression also provides a simple, standard baseline for binary classification using one predictor. 
+
+
 
 ```{python}
 # cross-validation result saved by scripts/04_model_pipeline.py

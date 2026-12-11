@@ -1,104 +1,99 @@
-#### TODO: THIS IS JUST A REFERENCE TO WORK ON THE MAKEFILE - WIP
-
-
-
-# Makefile for the Breast Cancer Predictor analysis.
+# Makefile for the Diabetes Indicator Prediction analysis.
 #
 # Run it inside the container, from the root of this repository:
 #     docker compose run --rm analysis-env make all
-# Each rule names the file it makes (the target), the files it needs
+# Each rule names the files it makes (the targets), the files it needs
 # (the input data, the script and the functions in src/ that the script uses),
-# and the command that makes it. Make only reruns a command when the target
-# is missing, or older than one of the files it needs.
-# The commands start with `uv run`, because the container's Dockerfile doesn't
-# put the uv environment (/opt/venv) first on the PATH.
+# and the command that makes them. Make checks whether the target is missing
+# or older than one of the files it needs.
+# Python and Quarto commands start with `uv run`, because the container's
+# Dockerfile doesn't put the uv environment (/opt/venv) first on the PATH.
 
-# These targets are names for groups of steps, not files
+# These targets are names for groups of steps, not files.
 .PHONY : all clean publish
 
-# Run the whole analysis, render the report and publish it to docs/.
+# Delete a target if its command fails after changing it.
+.DELETE_ON_ERROR:
+
+# Run the whole analysis, render the report and publish the website to docs/.
 # It is the first target, so plain `make` runs it too.
 all : publish
 
-# 1. Download the raw data (a zip archive) from the UCI Machine Learning
-# Repository and extract it in data/raw/. We only use wdbc.data from it.
-data/raw/wdbc.data : scripts/01_download_data.py src/download_zip.py
-	uv run python scripts/download_data.py \
-		--url https://archive.ics.uci.edu/static/public/15/breast+cancer+wisconsin+original.zip \
-		--write-to data/raw
+# 1. Download the raw data from the UCI Machine Learning Repository
+# and save it as a CSV in data/raw/.
+data/raw/cdc_diabetes_health_indicators.csv : scripts/01_download_data.py
+	uv run python scripts/01_download_data.py \
+		--dataset-id 891 \
+		--data-to data/raw
 
 # 2. Validate the raw data, and split it into a training set and a test set.
 # One command makes both files, so both are targets.
-data/processed/cancer_train.csv data/processed/cancer_test.csv : data/raw/wdbc.data \
-    scripts/validate_split_data.py src/find_correlated_pairs.py
-	uv run python scripts/validate_split_data.py \
-		--raw-data data/raw/wdbc.data \
+# TODO: Add src/__init__.py and src/split_data.py when script 02 imports it
+data/processed/train.csv data/processed/test.csv : data/raw/cdc_diabetes_health_indicators.csv \
+    scripts/02_clean_validate_split.py src/read_raw_csv.py
+	uv run python scripts/02_clean_validate_split.py \
+		--raw-data data/raw \
 		--data-to data/processed \
 		--seed 522
 
-# 3. Exploratory data analysis: plot the distribution of each feature by class.
-results/figures/feature_densities_by_class.png : data/processed/cancer_train.csv \
-    scripts/eda.py src/plot_feature_densities.py
-	uv run python scripts/eda.py \
-		--training-data data/processed/cancer_train.csv \
-		--figure-to results/figures
+# 3. Exploratory data analysis: plot the distribution of BMI by diabetes status
+# and save a table of summary statistics for each group.
+# TODO: Add src/__init__.py to the prerequisites
+results/figures/bmi_distribution.png results/tables/bmi_summary.csv : data/processed/train.csv \
+    scripts/03_eda.py src/make_bmi_summary.py
+	uv run python scripts/03_eda.py \
+		--train-data data/processed/train.csv \
+		--plot-to results/figures/bmi_distribution.png \
+		--table-to results/tables/bmi_summary.csv
 
-# 4. Choose K by cross-validation and fit the classifier on the training data.
-# Saves the fitted model, a figure and a table of the F2 score of each K.
-results/models/cancer_classifier.pickle results/figures/f2_score_by_k.png results/tables/best_k_f2_scores.csv : data/processed/cancer_train.csv \
-    scripts/fit_classifier.py src/add_standard_error.py
-	uv run python scripts/fit_classifier.py \
-		--training-data data/processed/cancer_train.csv \
-		--columns-to-drop se_smoothness,se_symmetry,se_texture,se_fractal_dimension \
+# 4. Compare the classifiers by cross-validation and fit them on the training data.
+# Save both fitted models and a table of the cross-validation results.
+results/models/logistic_model.pkl results/models/dummy_model.pkl results/tables/cv_results.csv : data/processed/train.csv \
+    scripts/04_model_pipeline.py
+	uv run python scripts/04_model_pipeline.py \
+		--training-data data/processed/train.csv \
 		--model-to results/models \
-		--figure-to results/figures \
-		--table-to results/tables
+		--table-to results/tables/cv_results.csv \
+		--seed 522
 
-# 5. Evaluate the fitted model on the test data.
-results/tables/test_scores.csv results/tables/confusion_matrix.csv : data/processed/cancer_test.csv \
-    results/models/cancer_classifier.pickle \
-    scripts/evaluate_classifier.py src/score_predictions.py
-	uv run python scripts/evaluate_classifier.py \
-		--test-data data/processed/cancer_test.csv \
-		--model-from results/models/cancer_classifier.pickle \
-		--table-to results/tables
+# 5. Evaluate the fitted models on the test data.
+# Save a table of test scores and the confusion matrix.
+# TODO: Add src/__init__.py to the prerequisites
+results/tables/test_scores.csv results/tables/confusion_matrix.csv : data/processed/test.csv \
+    results/models/logistic_model.pkl results/models/dummy_model.pkl \
+    scripts/05_model_evaluation.py src/get_scores.py
+	uv run python scripts/05_model_evaluation.py \
+		--test-data data/processed/test.csv \
+		--logistic-model-from results/models/logistic_model.pkl \
+		--dummy-model-from results/models/dummy_model.pkl \
+		--results-to results/tables
 
-# 6. Render the report to HTML and PDF (the formats in _quarto.yml).
-# It depends on everything it reads: its source, its references, the Quarto
-# settings, the figures and tables, and the data (for the sample sizes).
-reports/breast_cancer_predictor_report.html reports/breast_cancer_predictor_report.pdf : reports/breast_cancer_predictor_report.qmd \
+# 6. Render the report to self-contained HTML and PDF.
+reports/diabetes-indicators-prediction.html reports/diabetes-indicators-prediction.pdf : \
+    reports/diabetes-indicators-prediction.qmd \
     reports/references.bib \
     _quarto.yml \
-    results/figures/feature_densities_by_class.png \
-    results/figures/f2_score_by_k.png \
-    results/tables/best_k_f2_scores.csv \
+    results/figures/bmi_distribution.png \
+    results/tables/bmi_summary.csv \
+    results/tables/cv_results.csv \
     results/tables/test_scores.csv \
-    results/tables/confusion_matrix.csv \
-    data/processed/cancer_train.csv \
-    data/processed/cancer_test.csv
-	uv run quarto render reports/breast_cancer_predictor_report.qmd
+    results/tables/confusion_matrix.csv
+	uv run quarto render reports/diabetes-indicators-prediction.qmd
 
-# 7. Publish the report on GitHub Pages, which serves the docs/ folder:
-# copy the rendered report to docs/index.html, and the PDF next to it.
-# The .nojekyll file tells GitHub Pages to serve the files as they are.
-# Commit and push docs/ after this runs.
-publish : docs/index.html docs/breast_cancer_predictor_report.pdf
+# 7. Publish the HTML report and PDF to GitHub Pages.
+publish : docs/index.html docs/diabetes-indicators-prediction.pdf
 
-docs/index.html : reports/breast_cancer_predictor_report.html
+docs/index.html : reports/diabetes-indicators-prediction.html
 	mkdir -p docs
-	cp reports/breast_cancer_predictor_report.html docs/index.html
+	cp reports/diabetes-indicators-prediction.html docs/index.html
 	touch docs/.nojekyll
 
-docs/breast_cancer_predictor_report.pdf : reports/breast_cancer_predictor_report.pdf
+docs/diabetes-indicators-prediction.pdf : reports/diabetes-indicators-prediction.pdf
 	mkdir -p docs
-	cp reports/breast_cancer_predictor_report.pdf docs/breast_cancer_predictor_report.pdf
+	cp reports/diabetes-indicators-prediction.pdf docs/diabetes-indicators-prediction.pdf
 
-# Delete everything the pipeline made, so `make all` starts from scratch.
-# It keeps docs/, because GitHub Pages serves the published report from it:
-# `make all` replaces the files there.
+# Remove generated analysis files and intermediate reports. Keep docs/.
 clean :
-	rm -rf data/raw data/processed
-	rm -rf results
-	rm -f reports/breast_cancer_predictor_report.html
-	rm -f reports/breast_cancer_predictor_report.pdf
-	rm -rf reports/breast_cancer_predictor_report_files
+	uv run rm -rf data results reports/diabetes-indicators-prediction_files
+	uv run rm -f reports/diabetes-indicators-prediction.html \
+		reports/diabetes-indicators-prediction.pdf

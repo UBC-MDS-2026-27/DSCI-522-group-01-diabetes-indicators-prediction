@@ -40,11 +40,10 @@ n_train_text = Markdown(f"{n_train:,}")
 n_test_text = Markdown(f"{n_test:,}")
 n_diabetes_test_text = Markdown(f"{int(confusion_matrix.loc[diabetes].sum()):,}")
 n_found_text = Markdown(f"{int(confusion_matrix.loc[diabetes, diabetes]):,}")
-n_no_diabetes = 174667
-n_diabetes = 28277
-total = n_no_diabetes + n_diabetes
-no_diabetes_pct_text = Markdown(f"{n_no_diabetes / total:.1%}")
-diabetes_pct_text = Markdown(f"{n_diabetes / total:.1%}")
+#n_no_diabetes = 174667
+#n_diabetes = 28277
+#total = n_no_diabetes + n_diabetes
+
 summary_recall_text = Markdown(f"{logistic['Recall']:.1%}")
 summary_precision_text = Markdown(f"{logistic['Precision']:.1%}")
 summary_f1_text = Markdown(f"{logistic['F1 score']:.3f}")
@@ -106,7 +105,22 @@ The figure and the summary table below are made by `scripts/03_eda.py` from the 
 #| tbl-cap: "Summary statistics of BMI by diabetes status in the training data."
 bmi_summary
 ```
+```{python}
+#| echo: false
 
+total = bmi_summary["Count"].sum()
+
+no_diabetes_pct = (
+    bmi_summary.loc["No diabetes", "Count"] / total * 100
+)
+
+diabetes_pct = (
+    bmi_summary.loc["Diabetes or prediabetes", "Count"] / total * 100
+)
+
+no_diabetes_pct_text = Markdown(f"{no_diabetes_pct:.1f}%")
+diabetes_pct_text = Markdown(f"{diabetes_pct:.1f}%")
+```
 
 ## Applying BMI to predict diabetes status
 

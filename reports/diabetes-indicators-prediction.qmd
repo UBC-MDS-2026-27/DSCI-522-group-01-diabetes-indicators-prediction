@@ -60,8 +60,6 @@ Our analysis investigates how well BMI predicts diabetes status in U.S. adults, 
 
 To answer this question, we used the CDC Diabetes Health Indicators data set, which contains `{python} n_total_text` survey responses from U.S. adults collected through the 2015 Behavioral Risk Factor Surveillance System (BRFSS), an annual health-related telephone survey run by the Centers for Disease Control and Prevention [@cdc2015brfss]. The version we use was cleaned by @teboul2021dataset and is publicly available from the University of California, Irvine (UCI) Machine Learning Repository [@cdc2017diabetesindicators], and its target groups respondents with prediabetes and respondents with diabetes into a single class, which we compare with respondents without diabetes.
 
-# Methods
-
 ## Data
 
 The data set used in this project is the CDC Diabetes Health Indicators data set, which contains health care statistics and lifestyle survey responses from U.S. adults along with their diabetes status. The data were originally collected by the CDC through the BRFSS, an annual health-related telephone survey [@cdc2015brfss]. The version we use is a cleaned subset of the 2015 BRFSS survey prepared by Alex Teboul [@teboul2021dataset]. It was sourced from the University of California, Irvine (UCI) Machine Learning Repository [@cdc2017diabetesindicators] and can be found [here](https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators).
@@ -71,6 +69,8 @@ Each row in the data set represents one survey respondent, giving `{python} n_to
 (Note: Claude AI helped generate this description of how the data were curated and made publicly available)
 
 The data are downloaded by `scripts/01_download_data.py`, which retrieves the "CDC Diabetes Health Indicators" entry from the UCI Machine Learning Repository (ID 891) using the ucimlrepo Python package. The package returns the features and the target variable as separate data frames, which the script combines into a single data set and saves as `cdc_diabetes_health_indicators.csv` in `data/raw/`.
+
+# Methods
 
 ## Splitting our data into training and test sets
 

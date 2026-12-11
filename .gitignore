@@ -9,3 +9,5 @@ env/
 .Rhistory
 __pycache__/
 *_files/
+data/
+results/

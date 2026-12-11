@@ -184,6 +184,8 @@ As shown in @tbl-test-scores, the logistic regression model has an accuracy of `
 
 The model also produced `{python} false_positives` false positives, suggesting that BMI alone is not sufficient for reliable diabetes classification. Although the model identifies more than half of the diabetes cases, it has low precision and still produces a large number of false negatives.
 
+It should be noted that the BMI scores were self-reported, which may affect the overall reliability of the values and hence its implications on the model. More is discussed in the discussion for this section.
+
 Overall, our results suggest that BMI has some predictive value for diabetes status, as the model identified diabetes cases that the baseline missed. However, its overall accuracy is lower than that of the dummy classifier because of the many false positives.
 
 # Discussion
@@ -203,6 +205,8 @@ In addition to its low ROC AUC, our BMI-only model produced many false negatives
 ## Our model does not account for other features associated with diabetes
 
 Our model uses BMI as its only feature to predict diabetes status. As a result, it leaves out many other factors associated with diabetes, including hypertension (high blood pressure), dyslipidemia (abnormal blood cholesterol or fat levels), smoking, sleep, family history, and ethnicity [@ismail2021association]. By relying on BMI alone, our model ignores that diabetes is a multifactorial disease, arising from the combined effects of many genetic, lifestyle, and environmental factors rather than body weight alone.
+
+Another issue with relying on BMI only is that the BMI scores were self-reported. Due to social pressures or self-esteem issues, self-reporting can result in underreporting either the weight, particularly with women, or height, particularly with men [@nu16111704]. Inconsistent reporting can contribute to noisy data and increased variability that is difficult to measure, which only makes classifying on the basis of BMI more difficult.
 
 ## Potentially improving our predictive model
 

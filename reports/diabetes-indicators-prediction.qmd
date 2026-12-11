@@ -208,6 +208,8 @@ Our model uses BMI as its only feature to predict diabetes status. As a result, 
 
 Adding other features associated with diabetes [@ismail2021association], such as high blood pressure, high cholesterol, and smoking status, could improve our model's ability to predict diabetes.
 
+In improving our F1 score, we could test different thresholds. Comparing our recall score of `{python}summary_recall_text` with our precision score of `{python}summary_precision_text`, we can see that precision is currently bringing the total F1 score down. In increasing the threshold from the default value of 0.5, we can possibly increase the precision score at the cost of reducing recall, which is beneficial as reducing false positives would mean fewer false diagnoses. It should be noted that increasing false negatives are extremely consequential, so a balance should be achieved to minimize both false positives and false negatives.
+
 We only explored logistic regression to predict diabetes status from a single feature, BMI. Trying other models and tuning their hyperparameters could make our predictions more accurate and robust.
 
 Finally, our data set describes U.S. adults, so our results may not fully reflect the Canadian population. Repeating this analysis with Canadian data would let us check whether the same relationships hold in Canada and would make our findings more relevant from a Canadian public health perspective.

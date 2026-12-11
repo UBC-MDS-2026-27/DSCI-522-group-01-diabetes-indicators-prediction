@@ -11,3 +11,5 @@ __pycache__/
 *_files/
 data/
 results/
+reports/*.html
+reports/*.pdf

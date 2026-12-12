@@ -121,4 +121,3 @@ def test_unexpected_status_values():
 
     with pytest.raises(ValueError, match="only 0 and 1"):
         make_bmi_summary(df)
-        

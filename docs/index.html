@@ -177,7 +177,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#setup" id="toc-setup" class="nav-link" data-scroll-target="#setup">Setup</a></li>
   <li><a href="#make-an-ssh-key" id="toc-make-an-ssh-key" class="nav-link" data-scroll-target="#make-an-ssh-key">1. Make an ssh key</a></li>
-  <li><a href="#download-the-image" id="toc-download-the-image" class="nav-link" data-scroll-target="#download-the-image">2. Download the image:</a></li>
+  <li><a href="#download-the-image" id="toc-download-the-image" class="nav-link" data-scroll-target="#download-the-image">2. Download the image</a></li>
   <li><a href="#run-the-whole-analysis" id="toc-run-the-whole-analysis" class="nav-link" data-scroll-target="#run-the-whole-analysis">3. Run the whole analysis</a></li>
   <li><a href="#start-again-from-scratch" id="toc-start-again-from-scratch" class="nav-link" data-scroll-target="#start-again-from-scratch">4. Start again from scratch</a></li>
   <li><a href="#run-the-tests" id="toc-run-the-tests" class="nav-link" data-scroll-target="#run-the-tests">5. Run the tests</a></li>
@@ -209,17 +209,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="data" class="level3">
 <h3 class="anchored" data-anchor-id="data">Data</h3>
 <p>The data set used in this project is the CDC Diabetes Health Indicators data set, which contains health care statistics and lifestyle survey responses from U.S. adults along with their diabetes status. The data were originally collected by the Centers for Disease Control and Prevention through the Behavioral Risk Factor Surveillance System (BRFSS), an annual health-related telephone survey (Centers for Disease Control and Prevention 2015). The version we use is a cleaned subset of the 2015 BRFSS survey prepared by Alex Teboul (Teboul 2021). It was sourced from the UCI Machine Learning Repository (“CDC Diabetes Health Indicators” 2017) and can be found <a href="https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators">here</a>.</p>
-<p>Each row in the data set represents one survey respondent, giving 253,680 rows and 21 features with no missing values. The target variable, <code>Diabetes_binary</code>, indicates whether the respondent has no diabetes (0) or prediabetes or diabetes (1). The features include chronic health conditions (e.g., high blood pressure, high cholesterol, heart disease), lifestyle factors (e.g., BMI, smoking, physical activity, fruit and vegetable consumption), health care access, self-rated physical and mental health, and demographic information (sex, age group, education and income).</p>
+<p>Each row in the data set represents one survey respondent, giving 253,680 rows and 21 features with no missing values. The target variable, <code>Diabetes_binary</code>, indicates whether the respondent has no diabetes (0) or prediabetes or diabetes (1). The features include chronic health conditions (e.g., high blood pressure, high cholesterol, heart disease), lifestyle factors (e.g., BMI, smoking, physical activity, fruit and vegetable consumption), health care access, self-rated physical and mental health, and demographic information (sex, age group, education, and income).</p>
 <p>(Note: Claude AI helped generate this description of how the data were curated and made publicly available)</p>
 </section>
 </section>
 <section id="report" class="level2">
 <h2 class="anchored" data-anchor-id="report">Report</h2>
-<p>The project website is at <a href="https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/" class="uri">https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/</a>. The final report is available as a <a href="https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/reports/diabetes-indicators-prediction.html">web page</a> and as a <a href="https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/reports/diabetes-indicators-prediction.pdf">PDF</a>.</p>
+<p>The project website is at <a href="https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/" class="uri">https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/</a>. Its homepage is built from this README, and it also has an about page for the team. The final report is available as a <a href="https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/reports/diabetes-indicators-prediction.html">web page</a> and as a <a href="https://ubc-mds-2026-27.github.io/DSCI-522-group-01-diabetes-indicators-prediction/reports/diabetes-indicators-prediction.pdf">PDF</a>.</p>
 </section>
 <section id="usage" class="level2">
 <h2 class="anchored" data-anchor-id="usage">Usage</h2>
-<p>Our analysis should run inside a Docker container, ensuring everyone uses the same software and package versions. The image is published on Docker Hub at <a href="https://hub.docker.com/r/agutzz/dsci-522-group-01-diabetes-indicators-prediction/">Docker dsci-522-group-01-diabetes-indicators-prediction</a></p>
+<p>Our analysis should run inside a Docker container, ensuring everyone uses the same software and package versions. The image is published on Docker Hub at <a href="https://hub.docker.com/r/agutzz/dsci-522-group-01-diabetes-indicators-prediction/">Docker dsci-522-group-01-diabetes-indicators-prediction</a>.</p>
 <section id="setup" class="level3">
 <h3 class="anchored" data-anchor-id="setup">Setup</h3>
 <p>Prior to running this project, install <a href="https://www.docker.com/get-started/">Docker</a>. Every step below uses Docker, so before you run any of the commands, open Docker Desktop and wait until it shows that the Docker engine is running. Docker Desktop needs to stay open the whole time you are running the analysis. Then clone this repository and move into it:</p>
@@ -229,12 +229,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="make-an-ssh-key" class="level3">
 <h3 class="anchored" data-anchor-id="make-an-ssh-key">1. Make an ssh key</h3>
-<p>You will need to make an ssh key if you do not have one yet, run the command below and press enter at each question:</p>
+<p>If you do not have an ssh key yet, make one by running the command below and pressing Enter at each question:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh-keygen</span> <span class="at">-t</span> ed25519</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Without this ssh key, Docker will automatically make a folder named <code>~/.ssh/id_ed25519.pub</code> instead, and connecting to the container over ssh will continually fail until you delete that folder and make an ssh key.</p>
+<p>Without this ssh key, Docker automatically makes a folder named <code>~/.ssh/id_ed25519.pub</code> where the key file should be, and connecting to the container over ssh will keep failing until you delete that folder and make an ssh key.</p>
 </section>
 <section id="download-the-image" class="level3">
-<h3 class="anchored" data-anchor-id="download-the-image">2. Download the image:</h3>
+<h3 class="anchored" data-anchor-id="download-the-image">2. Download the image</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose pull</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="run-the-whole-analysis" class="level3">
@@ -255,7 +255,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 class="anchored" data-anchor-id="run-the-tests">5. Run the tests</h3>
 <p>The functions in <code>src/</code> have tests in <code>tests/</code>, written with pytest. To run all of them inside the container, run:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose run <span class="at">--rm</span> analysis-env uv run python <span class="at">-m</span> pytest</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Each test prints a dot when it passes, and pytest ends with a summary such as <code>16 passed</code>. If a test fails, pytest names the test and shows what it expected and what it got.</p>
+<p>Each test prints a dot when it passes, and pytest ends with a summary such as <code>45 passed</code>. If a test fails, pytest names the test and shows what it expected and what it got.</p>
 <p>If you see an error such as “Cannot connect to the Docker daemon”, Docker Desktop is not running. Open it, wait until the Docker engine is running, and run the command again.</p>
 </section>
 </section>

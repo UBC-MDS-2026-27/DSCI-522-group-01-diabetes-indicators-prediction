@@ -87,5 +87,5 @@ publish : docs/index.html
 # Delete everything make all creates, including the website in docs/,
 # so the next make all rebuilds the whole analysis and the website.
 clean :
-	rm -rf data results docs
+	rm -rf data results docs .quarto
 	rm -rf reports/diabetes-indicators-prediction_files

@@ -48,15 +48,15 @@ Each entry gives the feedback, who gave it, what we changed, and a link to the e
 
 ### Added
 
--   A `Makefile`: `make all` runs the whole analysis and builds the project website in `docs/`, and `make clean` deletes everything it made. ([#181](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/181), [#NUMBER](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/NUMBER))
--   A project website on GitHub Pages, with a homepage built from the README, the report in HTML and PDF, and an about page. ([#NUMBER](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/NUMBER))
+-   A `Makefile`: `make all` runs the whole analysis and builds the project website in `docs/`, and `make clean` deletes everything it made. ([#181](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/181), [#206](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/206))
+-   A project website on GitHub Pages, with a homepage built from the README, the report in HTML and PDF, and an about page. ([#206](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/206))
 -   Functions in `src/`, each tested with pytest in `tests/`: `get_scores` ([#164](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/164)), `make_bmi_summary` ([#162](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/162)), `read_raw_csv` ([#181](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/181)) and `split_data` ([#195](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/195), [#194](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/194)).
 -   pytest as a project dependency. ([#150](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/150))
 -   Citations from a BibTeX file, with a reference list at the end of the report. ([#177](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/177))
 
 ### Changed
 
--   Changed `.gitignore` to ignore only the top-level `data/` and `results/` folders, so the website in `docs/` keeps its figure. ([#183](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/NUMBER))
+-   Changed `.gitignore` to ignore only the top-level `data/` and `results/` folders, so the website in `docs/` keeps its figure. ([#206](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/206))
 -   Moved the report source to `reports/`, and added a table of contents and a PDF version of the report. ([#181](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/181))
 -   Updated the README with how to run the analysis with `make all`, start again with `make clean`, and run the tests. ([#157](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/157))
 -   Updated `CONTRIBUTING.md` for the new workflow. ([#160](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/160))

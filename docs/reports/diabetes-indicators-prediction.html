@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Alejandro Gutierrez, Barry Siu, Michael Chan, Migs Dimayacyac">
-<meta name="dcterms.date" content="2026-12-11">
+<meta name="dcterms.date" content="2026-12-12">
 
 <title>Diabetes BMI Indicator Prediction – Diabetes Indicator Prediction</title>
 <style>
@@ -155,10 +155,12 @@ div.csl-indent {
    
   <ul>
   <li><a href="#summary" id="toc-summary" class="nav-link active" data-scroll-target="#summary">Summary</a></li>
-  <li><a href="#introduction" id="toc-introduction" class="nav-link" data-scroll-target="#introduction">Introduction</a></li>
-  <li><a href="#methods" id="toc-methods" class="nav-link" data-scroll-target="#methods">Methods</a>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link" data-scroll-target="#introduction">Introduction</a>
   <ul class="collapse">
   <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
+  </ul></li>
+  <li><a href="#methods" id="toc-methods" class="nav-link" data-scroll-target="#methods">Methods</a>
+  <ul class="collapse">
   <li><a href="#splitting-our-data-into-training-and-test-sets" id="toc-splitting-our-data-into-training-and-test-sets" class="nav-link" data-scroll-target="#splitting-our-data-into-training-and-test-sets">Splitting our data into training and test sets</a></li>
   <li><a href="#applicability-of-u.s.-data-to-the-canadian-context" id="toc-applicability-of-u.s.-data-to-the-canadian-context" class="nav-link" data-scroll-target="#applicability-of-u.s.-data-to-the-canadian-context">Applicability of U.S. data to the Canadian context</a></li>
   <li><a href="#body-mass-index-as-a-predictor-of-diabetes" id="toc-body-mass-index-as-a-predictor-of-diabetes" class="nav-link" data-scroll-target="#body-mass-index-as-a-predictor-of-diabetes">Body mass index as a predictor of diabetes</a></li>
@@ -208,7 +210,7 @@ div.csl-indent {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 11, 2026</p>
+      <p class="date">December 12, 2026</p>
     </div>
   </div>
   
@@ -231,9 +233,6 @@ div.csl-indent {
 <p>From a public health perspective, it is important to understand the impact of diabetes on Canadians, as this can support more equitable allocation of health resources and better preventive education. Statistics Canada reports that diabetes is more common in Newfoundland and Labrador (11.1%) and Nova Scotia (10.5%) than in British Columbia (6.8%), and much more common among Canadians with a disability (16.6%) than among those without (6.9%) <span class="citation" data-cites="statisticscanadanodatea">(<a href="#ref-statisticscanadanodatea" role="doc-biblioref">Statistics Canada, n.d.-a</a>)</span>. Overweight and obesity are both risk factors for diabetes <span class="citation" data-cites="statisticscanadanodatea">(<a href="#ref-statisticscanadanodatea" role="doc-biblioref">Statistics Canada, n.d.-a</a>)</span>, and BMI is one method of classifying body weight in relation to health risk. Understanding how risk factors affect diabetes prevalence can help educate the public on developing healthy habits that reduce the risk of diabetes. Understanding regional variations in diabetes prevalence and their effects on Canadians is also important for providing equitable health care and informing public health decisions.</p>
 <p>Our analysis investigates how well BMI predicts diabetes status in U.S. adults, with relevance to Canadian public health. Previous research has found that, when BMI values are correctly reported, they provide a good measure of obesity prevalence <span class="citation" data-cites="connorgorber2008feasibility">(<a href="#ref-connorgorber2008feasibility" role="doc-biblioref">Connor Gorber et al. 2008</a>)</span>. If BMI can predict diabetes status, this would support obesity as a key risk factor and BMI as a measure of that risk. Our model provides insight into the risks associated with diabetes and a better understanding of the strength of those risks. A model describing the association between BMI and diabetes status can help inform health decisions and policy regarding diabetes.</p>
 <p>To answer this question, we used the CDC Diabetes Health Indicators data set, which contains 253,680 survey responses from U.S. adults collected through the 2015 Behavioral Risk Factor Surveillance System (BRFSS), an annual health-related telephone survey run by the Centers for Disease Control and Prevention <span class="citation" data-cites="cdc2015brfss">(<a href="#ref-cdc2015brfss" role="doc-biblioref">Centers for Disease Control and Prevention 2015</a>)</span>. The version we use was cleaned by <span class="citation" data-cites="teboul2021dataset">Teboul (<a href="#ref-teboul2021dataset" role="doc-biblioref">2021</a>)</span> and is publicly available from the University of California, Irvine (UCI) Machine Learning Repository <span class="citation" data-cites="cdc2017diabetesindicators">(<a href="#ref-cdc2017diabetesindicators" role="doc-biblioref">UCI Machine Learning Repository 2017</a>)</span>, and its target groups respondents with prediabetes and respondents with diabetes into a single class, which we compare with respondents without diabetes.</p>
-</section>
-<section id="methods" class="level1">
-<h1>Methods</h1>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
 <p>The data set used in this project is the CDC Diabetes Health Indicators data set, which contains health care statistics and lifestyle survey responses from U.S. adults along with their diabetes status. The data were originally collected by the CDC through the BRFSS, an annual health-related telephone survey <span class="citation" data-cites="cdc2015brfss">(<a href="#ref-cdc2015brfss" role="doc-biblioref">Centers for Disease Control and Prevention 2015</a>)</span>. The version we use is a cleaned subset of the 2015 BRFSS survey prepared by Alex Teboul <span class="citation" data-cites="teboul2021dataset">(<a href="#ref-teboul2021dataset" role="doc-biblioref">Teboul 2021</a>)</span>. It was sourced from the University of California, Irvine (UCI) Machine Learning Repository <span class="citation" data-cites="cdc2017diabetesindicators">(<a href="#ref-cdc2017diabetesindicators" role="doc-biblioref">UCI Machine Learning Repository 2017</a>)</span> and can be found <a href="https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators">here</a>.</p>
@@ -241,9 +240,12 @@ div.csl-indent {
 <p>(Note: Claude AI helped generate this description of how the data were curated and made publicly available)</p>
 <p>The data are downloaded by <code>scripts/01_download_data.py</code>, which retrieves the “CDC Diabetes Health Indicators” entry from the UCI Machine Learning Repository (ID 891) using the ucimlrepo Python package. The package returns the features and the target variable as separate data frames, which the script combines into a single data set and saves as <code>cdc_diabetes_health_indicators.csv</code> in <code>data/raw/</code>.</p>
 </section>
+</section>
+<section id="methods" class="level1">
+<h1>Methods</h1>
 <section id="splitting-our-data-into-training-and-test-sets" class="level2">
 <h2 class="anchored" data-anchor-id="splitting-our-data-into-training-and-test-sets">Splitting our data into training and test sets</h2>
-<p>Before splitting, <code>scripts/02_clean_validate_split.py</code> checks the raw data with the pandera package. It checks the file format, the column names and types, missing values, empty and duplicate rows, value ranges, category levels, the distribution of the target, and correlations among the features and between the features and the target. The correlation checks use only the training data, so the test set does not influence them. If any check fails, the script stops before saving the training and test sets. However duplicate rows only trigger a warning and are kept, this is because the survey has no respondent IDs, so identical answers can come from different people.</p>
+<p>Before splitting, <code>scripts/02_clean_validate_split.py</code> checks the raw data with the pandera package. It checks the file format, the column names and types, missing values, empty and duplicate rows, value ranges, category levels, the distribution of the target, and correlations among the features and between the features and the target. The correlation checks use only the training data, so the test set does not influence them. If any check fails, the script stops before saving the training and test sets. However, duplicate rows only trigger a warning and are kept, because the survey has no respondent IDs, so identical answers can come from different people.</p>
 <p>The same script then splits the data into a training set of 202,944 observations (80%) and a test set of 50,736 observations (20%). Because most respondents do not have diabetes, we used a stratified split so that both sets have the same proportion of diabetic and non-diabetic respondents. The training and test sets were saved to <code>data/processed/</code>, and the test set was set aside until the final evaluation so that it would not influence model building.</p>
 <p>We selected BMI as our only predictor and diabetes status as our target variable because our research question focuses on whether BMI alone can predict diabetes. Keeping only these two variables lets us evaluate the predictive ability of BMI on its own. Additionally, splitting the data at this stage avoids using information from the test set to make modelling decisions.</p>
 </section>
@@ -322,7 +324,7 @@ Table&nbsp;1: Summary statistics of BMI by diabetes status in the training data.
 </section>
 <section id="applying-bmi-to-predict-diabetes-status" class="level2">
 <h2 class="anchored" data-anchor-id="applying-bmi-to-predict-diabetes-status">Applying BMI to predict diabetes status</h2>
-<p>We then built a logistic regression model in a pipeline that first standardizes BMI, rescaling it to have a mean of 0 and a standard deviation of 1. To address the class imbalance, we used grid search with 3-fold cross-validation to compare a standard logistic regression with a class-balanced version, which gives more weight to the smaller diabetic class during training. We used the F1 score as the evaluation metric because it balances precision and recall. Accuracy would be misleading here, since a model that predicts “no diabetes” for everyone would still score highly. The models are fitted by <code>scripts/04_model_pipeline.py</code>. We opted to use logistic regression because it is interpretable and provides estimates for the probability of belonging to the positive class. Logistic regression also provides a simple, standard baseline for binary classification using one predictor.</p>
+<p>We then built a logistic regression model in a pipeline that first standardizes BMI, rescaling it to have a mean of 0 and a standard deviation of 1. To address the class imbalance, we used grid search with 3-fold cross-validation to compare a standard logistic regression with a class-balanced version, which gives more weight to the smaller diabetic class during training. We used the F1 score as the evaluation metric because it balances precision and recall. Accuracy would be misleading here, since a model that predicts “no diabetes” for everyone would still score highly. The models are fitted by <code>scripts/04_model_pipeline.py</code>. The dataset exhibits class imbalance, with 86.1% of respondents having no diabetes and 13.9% having diabetes or prediabetes. We opted to use logistic regression because it is interpretable and provides estimates for the probability of belonging to the positive class. Logistic regression also provides a simple, standard baseline for binary classification using one predictor.</p>
 <p>Cross-validation selected the class-balanced logistic regression, with a mean cross-validation F1 score of 0.3332.</p>
 </section>
 </section>
@@ -338,14 +340,14 @@ Table&nbsp;1: Summary statistics of BMI by diabetes status in the training data.
 <p>We evaluated both models on the test set using accuracy, precision, recall, F1 score, and the area under the receiver operating characteristic curve (ROC AUC), which measures how well a model ranks respondents with diabetes above those without, regardless of the classification threshold. The scores and the confusion matrix are computed by <code>scripts/05_model_evaluation.py</code>.</p>
 <section id="test-set-scores" class="level3">
 <h3 class="anchored" data-anchor-id="test-set-scores">Test set scores</h3>
-<div class="cell" data-execution_count="5">
-<div id="tbl-test-scores" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="5">
+<div class="cell" data-execution_count="6">
+<div id="tbl-test-scores" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="6">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-test-scores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Table&nbsp;2: Test set performance of the dummy classifier and the logistic regression model.
 </figcaption>
 <div aria-describedby="tbl-test-scores-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="5">
+<div class="cell-output cell-output-display" data-execution_count="6">
 <div>
 
 
@@ -389,14 +391,14 @@ Table&nbsp;2: Test set performance of the dummy classifier and the logistic regr
 </section>
 <section id="confusion-matrix" class="level3">
 <h3 class="anchored" data-anchor-id="confusion-matrix">Confusion matrix</h3>
-<div class="cell" data-execution_count="6">
-<div id="tbl-confusion-matrix" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="6">
+<div class="cell" data-execution_count="7">
+<div id="tbl-confusion-matrix" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="7">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-confusion-matrix-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Table&nbsp;3: Confusion matrix of the logistic regression model on the test set.
 </figcaption>
 <div aria-describedby="tbl-confusion-matrix-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="6">
+<div class="cell-output cell-output-display" data-execution_count="7">
 <div>
 
 
@@ -439,6 +441,7 @@ Table&nbsp;3: Confusion matrix of the logistic regression model on the test set.
 <h2 class="anchored" data-anchor-id="interpreting-the-results">Interpreting the results</h2>
 <p>As shown in <a href="#tbl-test-scores" class="quarto-xref">Table&nbsp;2</a>, the logistic regression model has an accuracy of 67.6% and an F1 score of 0.336 on the test data. The model correctly identified 4156 diabetes cases but failed to identify 2913 cases, resulting in a recall of 58.8% (<a href="#tbl-confusion-matrix" class="quarto-xref">Table&nbsp;3</a>).</p>
 <p>The model also produced 13514 false positives, suggesting that BMI alone is not sufficient for reliable diabetes classification. Although the model identifies more than half of the diabetes cases, it has low precision and still produces a large number of false negatives.</p>
+<p>It should be noted that the BMI scores were self-reported, which may affect the overall reliability of the values and hence its implications on the model. More is discussed in the discussion for this section.</p>
 <p>Overall, our results suggest that BMI has some predictive value for diabetes status, as the model identified diabetes cases that the baseline missed. However, its overall accuracy is lower than that of the dummy classifier because of the many false positives.</p>
 </section>
 </section>
@@ -446,7 +449,7 @@ Table&nbsp;3: Confusion matrix of the logistic regression model on the test set.
 <h1>Discussion</h1>
 <section id="diabetes-diagnostic-testing" class="level2">
 <h2 class="anchored" data-anchor-id="diabetes-diagnostic-testing">Diabetes diagnostic testing</h2>
-<p>Outperforming the dummy classifier only shows that our model learned something from BMI. It does not tell us whether the model is good enough to be useful. To judge that, we compare it with a more meaningful benchmark: the tests clinicians actually use to diagnose diabetes. Diabetes can be diagnosed using several criteria: a glycated hemoglobin (HbA1c) level of 6.5% or higher; a fasting plasma glucose (FPG) level of 126 mg/dL or higher; a 2-hour plasma glucose (2-h PG) level of 200 mg/dL or higher during a 75 g oral glucose tolerance test (OGTT); or classic symptoms of hyperglycemia, such as polyuria (frequent urination), polydipsia (excessive thirst), and unexplained weight loss, together with a random plasma glucose level of 200 mg/dL or higher <span class="citation" data-cites="ada2026diagnosis">(<a href="#ref-ada2026diagnosis" role="doc-biblioref">American Diabetes Association Professional Practice Committee for Diabetes 2026</a>)</span>. In the absence of clear hyperglycemia, a diagnosis requires two abnormal results, either from the same test repeated or from two different tests, such as HbA1c and FPG.</p>
+<p>Outperforming the dummy classifier only shows that our model learned something from BMI. It does not tell us whether the model is good enough to be useful. The model aims to find an association between BMI and diabetes, yet BMI does not have a casual relationship to diabetes. Such an association can be attributed to shared risk factors to health. However, a more meaningful benchmark includes tests clinicians actually use to diagnose diabetes. Diabetes can be diagnosed using several criteria: a glycated hemoglobin (HbA1c) level of 6.5% or higher; a fasting plasma glucose (FPG) level of 126 mg/dL or higher; a 2-hour plasma glucose (2-h PG) level of 200 mg/dL or higher during a 75 g oral glucose tolerance test (OGTT); or classic symptoms of hyperglycemia, such as polyuria (frequent urination), polydipsia (excessive thirst), and unexplained weight loss, together with a random plasma glucose level of 200 mg/dL or higher <span class="citation" data-cites="ada2026diagnosis">(<a href="#ref-ada2026diagnosis" role="doc-biblioref">American Diabetes Association Professional Practice Committee for Diabetes 2026</a>)</span>. In the absence of clear hyperglycemia, a diagnosis requires two abnormal results, either from the same test repeated or from two different tests, such as HbA1c and FPG.</p>
 </section>
 <section id="comparison-of-our-model-with-diagnostic-feature-models" class="level2">
 <h2 class="anchored" data-anchor-id="comparison-of-our-model-with-diagnostic-feature-models">Comparison of our model with diagnostic-feature models</h2>
@@ -454,16 +457,19 @@ Table&nbsp;3: Confusion matrix of the logistic regression model on the test set.
 </section>
 <section id="consequences-of-ineffective-predictive-models" class="level2">
 <h2 class="anchored" data-anchor-id="consequences-of-ineffective-predictive-models">Consequences of ineffective predictive models</h2>
-<p>In addition to its low ROC AUC, our BMI-only model produced many false negatives and false positives. A false negative would classify a person with diabetes as not having diabetes, which could delay their treatment or mean they are not treated at all. This can have severe consequences, because the risk of complications, including stroke, myocardial infarction (heart attack), heart failure, end-stage kidney disease, and death, increases with the duration of diabetes <span class="citation" data-cites="morton2022association">(<a href="#ref-morton2022association" role="doc-biblioref">Morton et al. 2022</a>)</span>. A false positive would classify a person without diabetes as having diabetes, which could have financial as well as health consequences. In the U.S., people diagnosed with diabetes have medical expenditures roughly 2.6 times higher than those without diabetes <span class="citation" data-cites="parker2024economic">(<a href="#ref-parker2024economic" role="doc-biblioref">Parker et al. 2024</a>)</span>. Therefore, a false positive diagnosis could lead to unnecessary health care costs for patients, inappropriate use of medication and its side effects, and misallocation of hospital resources. These consequences show that using our model in practice could cause serious harm unless its precision and recall were substantially improved.</p>
+<p>In addition to its low ROC AUC, our BMI-only model produced many false negatives and false positives. A false negative would classify a person with diabetes as not having diabetes, which could delay their treatment or mean they are not treated at all. This can have severe consequences, because the risk of complications, including stroke, myocardial infarction (heart attack), heart failure, end-stage kidney disease, and death, increases with the duration of diabetes <span class="citation" data-cites="morton2022association">(<a href="#ref-morton2022association" role="doc-biblioref">Morton et al. 2022</a>)</span>. A false positive would classify a person without diabetes as having diabetes. This would motivate further screening for diabetes, leading to unnecessary follow-up testing, such as confirmatory blood tests, as well as anxiety and concern for the individual. These consequences show that using our model in practice could cause serious harm unless its precision and recall were substantially improved.</p>
 </section>
 <section id="our-model-does-not-account-for-other-features-associated-with-diabetes" class="level2">
 <h2 class="anchored" data-anchor-id="our-model-does-not-account-for-other-features-associated-with-diabetes">Our model does not account for other features associated with diabetes</h2>
 <p>Our model uses BMI as its only feature to predict diabetes status. As a result, it leaves out many other factors associated with diabetes, including hypertension (high blood pressure), dyslipidemia (abnormal blood cholesterol or fat levels), smoking, sleep, family history, and ethnicity <span class="citation" data-cites="ismail2021association">(<a href="#ref-ismail2021association" role="doc-biblioref">Ismail et al. 2021</a>)</span>. By relying on BMI alone, our model ignores that diabetes is a multifactorial disease, arising from the combined effects of many genetic, lifestyle, and environmental factors rather than body weight alone.</p>
+<p>Another issue with relying on BMI only is that the BMI scores were self-reported. Due to social pressures or self-esteem issues, self-reporting can result in underreporting either the weight, particularly with women, or height, particularly with men <span class="citation" data-cites="nu16111704">(<a href="#ref-nu16111704" role="doc-biblioref">Fayyaz et al. 2024</a>)</span>. Inconsistent reporting can contribute to noisy data and increased variability that is difficult to measure, which only makes classifying on the basis of BMI more difficult.</p>
 </section>
 <section id="potentially-improving-our-predictive-model" class="level2">
 <h2 class="anchored" data-anchor-id="potentially-improving-our-predictive-model">Potentially improving our predictive model</h2>
 <p>Adding other features associated with diabetes <span class="citation" data-cites="ismail2021association">(<a href="#ref-ismail2021association" role="doc-biblioref">Ismail et al. 2021</a>)</span>, such as high blood pressure, high cholesterol, and smoking status, could improve our model’s ability to predict diabetes.</p>
+<p>In improving our F1 score, we could test different thresholds. Comparing our recall score of 58.8% with our precision score of 23.5%, we can see that precision is currently bringing the total F1 score down. In increasing the threshold from the default value of 0.5, we can possibly increase the precision score at the cost of reducing recall, which is beneficial as reducing false positives would mean fewer false diagnoses. It should be noted that increasing false negatives are extremely consequential, so a balance should be achieved to minimize both false positives and false negatives rates. Ideally, this should increase the overall F1 score.</p>
 <p>We only explored logistic regression to predict diabetes status from a single feature, BMI. Trying other models and tuning their hyperparameters could make our predictions more accurate and robust.</p>
+<p>Within our model, prediabetics and diabetics were grouped into the positive class. However, the data itself originally distingushes between the two classes. Updating the model as a multinomial logistic regression that can predict for no diabetes, prediabetes, and diabetes might allow for more predictive value since there could be separate BMI thresholds that distinguish between the three classes.</p>
 <p>Finally, our data set describes U.S. adults, so our results may not fully reflect the Canadian population. Repeating this analysis with Canadian data would let us check whether the same relationships hold in Canada and would make our findings more relevant from a Canadian public health perspective.</p>
 </section>
 </section>
@@ -493,6 +499,9 @@ Connor Gorber, S., M. Shields, M. S. Tremblay, and I. McDowell. 2008. <span>“T
 <div id="ref-diabetescanadanodate" class="csl-entry" role="listitem">
 Diabetes Canada. n.d. <em>Diabetes in Canada</em>. Diabetes Canada. <a href="https://www.diabetes.ca/what-is-diabetes/diabetes-in-canada">https://www.diabetes.ca/what-is-diabetes/diabetes-in-canada</a>.
 </div>
+<div id="ref-nu16111704" class="csl-entry" role="listitem">
+Fayyaz, Khadijah, Mo’ath F. Bataineh, Habiba I. Ali, Ali M. Al-Nawaiseh, Rami H. Al-Rifai’, and Hafiz M. Shahbaz. 2024. <span>“Validity of Measured Vs. Self-Reported Weight and Height and Practical Considerations for Enhancing Reliability in Clinical and Epidemiological Studies: A Systematic Review.”</span> <em>Nutrients</em> 16 (11). <a href="https://doi.org/10.3390/nu16111704">https://doi.org/10.3390/nu16111704</a>.
+</div>
 <div id="ref-ismail2021association" class="csl-entry" role="listitem">
 Ismail, Leila, Huned Materwala, and Juma Al Kaabi. 2021. <span>“Association of Risk Factors with Type 2 Diabetes: A Systematic Review.”</span> <em>Computational and Structural Biotechnology Journal</em> 19: 1759–85. <a href="https://doi.org/10.1016/j.csbj.2021.03.003">https://doi.org/10.1016/j.csbj.2021.03.003</a>.
 </div>
@@ -501,9 +510,6 @@ Lasser, Karen E., David U. Himmelstein, and Steffie Woolhandler. 2006. <span>“
 </div>
 <div id="ref-morton2022association" class="csl-entry" role="listitem">
 Morton, Jedidiah I., Peter A. Lazzarini, Kevan R. Polkinghorne, Bendix Carstensen, Dianna J. Magliano, and Jonathan E. Shaw. 2022. <span>“The Association of Attained Age, Age at Diagnosis, and Duration of Type 2 Diabetes with the Long-Term Risk for Major Diabetes-Related Complications.”</span> <em>Diabetes Research and Clinical Practice</em> 190: 110022. <a href="https://doi.org/10.1016/j.diabres.2022.110022">https://doi.org/10.1016/j.diabres.2022.110022</a>.
-</div>
-<div id="ref-parker2024economic" class="csl-entry" role="listitem">
-Parker, Emily D., Janice Lin, Troy Mahoney, et al. 2024. <span>“Economic Costs of Diabetes in the u.s. In 2022.”</span> <em>Diabetes Care</em> 47 (1): 26–43. <a href="https://doi.org/10.2337/dci23-0085">https://doi.org/10.2337/dci23-0085</a>.
 </div>
 <div id="ref-phac2023snapshot" class="csl-entry" role="listitem">
 Public Health Agency of Canada. 2023. <em>Snapshot of Diabetes in Canada, 2023</em>. Government of Canada. <a href="https://www.canada.ca/en/public-health/services/publications/diseases-conditions/snapshot-diabetes-canada-2023.html">https://www.canada.ca/en/public-health/services/publications/diseases-conditions/snapshot-diabetes-canada-2023.html</a>.

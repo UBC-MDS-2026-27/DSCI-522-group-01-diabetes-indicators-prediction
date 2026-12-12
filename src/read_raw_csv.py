@@ -34,7 +34,12 @@ def read_raw_csv(path):
 
     try:
         df = pd.read_csv(path, skip_blank_lines=False)
-    except (OSError, UnicodeError, pd.errors.ParserError, pd.errors.EmptyDataError) as exc:
+    except (
+        OSError,
+        UnicodeError,
+        pd.errors.ParserError,
+        pd.errors.EmptyDataError,
+    ) as exc:
         raise ValueError(f"Could not read CSV {path}: {exc}") from exc
 
     if not isinstance(df.index, pd.RangeIndex):

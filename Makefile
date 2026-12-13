@@ -31,7 +31,7 @@ data/raw/cdc_diabetes_health_indicators.csv : scripts/01_download_data.py
 data/processed/train.csv data/processed/test.csv : data/raw/cdc_diabetes_health_indicators.csv \
     scripts/02_clean_validate_split.py src/read_raw_csv.py src/split_data.py
 	uv run python scripts/02_clean_validate_split.py \
-		--raw-data data/raw \
+		--raw-data data/raw/cdc_diabetes_health_indicators.csv \
 		--data-to data/processed \
 		--seed 522
 

@@ -29,6 +29,11 @@ Each entry gives the feedback, who gave it, what we changed, and a link to the e
 -   **TA, Milestone 1:** the Code of Conduct did not clearly cite its source.
     Added an Attribution section that links to the Code of Conduct it was adapted from. ([#50](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/50))
 
+### TA feedback on data validation
+
+-   **TA, Milestone 3 (Data validation):** the CSV extension check could never fail, because the script built the path itself with a fixed file name, and the empty-row check was never what stopped the script, because a blank row first makes the BMI column checks fail. A check also only printed a warning when it failed.
+    Changed `scripts/02_clean_validate_split.py` to take the path to the raw CSV file itself (`--raw-data data/raw/cdc_diabetes_health_indicators.csv`), so `read_raw_csv` now checks the file the user gives. Moved the empty-dataset and empty-row checks into their own schema, validated before the column checks, so a blank row stops the script with its own message. Validated the remaining checks with `lazy=True`, so every failed check is reported at once, made every failed check stop the script with an error that names it, and made the feature–feature correlation check stop the script instead of only warning. The duplicate check still only warns, because the survey has no respondent IDs. ([#209](https://github.com/UBC-MDS-2026-27/DSCI-522-group-01-diabetes-indicators-prediction/pull/209))
+
 ### TA feedback on the report
 
 -   **TA, Milestone 1 (Summary):** the findings were not reported with numbers, their importance and limitations were not discussed, and accuracy was mentioned repeatedly.

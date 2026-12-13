@@ -5,8 +5,14 @@ Read the raw CSV saved by 01_download_data.py and validate it with Pandera.
 Keep BMI and Diabetes_binary, make a stratified 80/20 train/test split,
 check correlations on the training split, and save both sets.
 
-Duplicate responses trigger a warning. All rows are kept because the
-survey data has no participant IDs.
+The rows are checked first, so an empty dataset or a completely empty row
+stops the script with its own message. The columns and the other checks
+are then run together, so every failed check is reported at once.
+Any failed check stops the script with an error that names the check.
+
+Duplicate responses only trigger a warning. All rows are kept because the
+survey data has no participant IDs, so identical answers can come from
+different people.
 
 Examples
 --------
@@ -14,7 +20,7 @@ Run from the root of the repository, in the container:
 
     docker compose run --rm analysis-env \
         uv run python scripts/02_clean_validate_split.py \
-        --raw-data data/raw \
+        --raw-data data/raw/cdc_diabetes_health_indicators.csv \
         --data-to data/processed \
         --seed 522
 """
@@ -35,11 +41,10 @@ TARGET = "Diabetes_binary"
 MIN_CLASS_SHARE = 0.10
 MAX_ABS_CORRELATION = 0.90
 
-RAW_SCHEMA = pa.DataFrameSchema(
-    columns={
-        "BMI": pa.Column(int, pa.Check.between(10, 100), nullable=False),
-        TARGET: pa.Column(int, pa.Check.isin([0, 1]), nullable=False),
-    },
+# Checked first, before the columns: a completely empty row makes the BMI
+# column fail its type and missing-value checks, which would otherwise stop
+# the script before this check could report the empty row.
+ROW_SCHEMA = pa.DataFrameSchema(
     checks=[
         pa.Check(lambda df: not df.empty, error="The dataset has no rows."),
         pa.Check(
@@ -47,6 +52,15 @@ RAW_SCHEMA = pa.DataFrameSchema(
             error="The dataset contains completely empty rows.",
             ignore_na=False,
         ),
+    ],
+)
+
+RAW_SCHEMA = pa.DataFrameSchema(
+    columns={
+        "BMI": pa.Column(int, pa.Check.between(10, 100), nullable=False),
+        TARGET: pa.Column(int, pa.Check.isin([0, 1]), nullable=False),
+    },
+    checks=[
         pa.Check(
             lambda df: not df.duplicated().any(),
             error="Duplicate responses found. Kept all rows because there are no participant IDs.",
@@ -86,7 +100,6 @@ def validate_training_correlations(train_df):
             pa.Check(
                 lambda df: correlations.le(MAX_ABS_CORRELATION).all().all(),
                 error=f"A training feature pair has an undefined correlation or one outside ±{MAX_ABS_CORRELATION:.2f}.",
-                raise_warning=True,
             )
         )
 
@@ -98,10 +111,10 @@ def validate_training_correlations(train_df):
 @click.command()
 @click.option(
     "--raw-data",
-    type=click.Path(exists=True, file_okay=False),
-    default="data/raw",
+    type=click.Path(exists=True, dir_okay=False),
+    default="data/raw/cdc_diabetes_health_indicators.csv",
     show_default=True,
-    help="Directory containing the raw dataset.",
+    help="Path to the raw dataset, a CSV file.",
 )
 @click.option(
     "--data-to",
@@ -119,17 +132,23 @@ def validate_training_correlations(train_df):
 )
 def main(raw_data, data_to, seed):
     """Validate the diabetes dataset and save a stratified 80/20 train/test split."""
-    raw_path = Path(raw_data) / "cdc_diabetes_health_indicators.csv"
     try:
-        df = read_raw_csv(raw_path)
+        df = read_raw_csv(raw_data)
     except ValueError as exc:
         raise click.ClickException(str(exc)) from exc
 
-    RAW_SCHEMA.validate(df)
+    try:
+        ROW_SCHEMA.validate(df)
+        RAW_SCHEMA.validate(df, lazy=True)
+    except (pa.errors.SchemaError, pa.errors.SchemaErrors) as exc:
+        raise click.ClickException(f"Data validation failed:\n{exc}") from exc
     df = df[[*FEATURES, TARGET]]
 
     train_df, test_df = split_data(df, target=TARGET, test_size=0.2, seed=seed)
-    validate_training_correlations(train_df)
+    try:
+        validate_training_correlations(train_df)
+    except pa.errors.SchemaError as exc:
+        raise click.ClickException(f"Data validation failed:\n{exc}") from exc
 
     processed_dir = Path(data_to)
     processed_dir.mkdir(parents=True, exist_ok=True)
